@@ -43,9 +43,9 @@ owner installation, native acceptance or private Pages publication is qualified.
 
 The source installer owns these four current entry points. Their presence is not activation or native acceptance.
 
-| Script | Public #FLM menu label |
-| --- | --- |
-| `Scripts/GrabLab/grablab_menu.py` | GrabLab: Screengrab Main Menu |
-| `Scripts/GrabLab/grablab_now.py` | GrabLab: Screengrab All |
+| Script                                 | Public #FLM menu label           |
+| -------------------------------------- | -------------------------------- |
+| `Scripts/GrabLab/grablab_menu.py`      | GrabLab: Screengrab Main Menu    |
+| `Scripts/GrabLab/grablab_now.py`       | GrabLab: Screengrab All          |
 | `Scripts/GrabLab/grablab_on_f5_mac.py` | GrabLab: Screengrab on F5/F6 Mac |
-| `Scripts/GrabLab/grablab_on_save.py` | GrabLab: Screengrab on Save |
+| `Scripts/GrabLab/grablab_on_save.py`   | GrabLab: Screengrab on Save      |

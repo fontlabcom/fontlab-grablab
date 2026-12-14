@@ -384,7 +384,9 @@ def test_widget_callers_keep_panel_parents_window_filtering_and_bundle_returns(
     monkeypatch.setitem(sys.modules, "PythonQt", types.SimpleNamespace(QtGui=gui))
     other = widget("Other")
     other.objectName = "other"
-    glyph.findChildren = lambda cls: [other] if viewport_shape == "missing" else [other, viewport]
+    glyph.findChildren = lambda cls: (
+        [other] if viewport_shape == "missing" else [other, viewport]
+    )
     grab.pref.grab_also_invisible = False
     grab.app.ui = types.SimpleNamespace(
         panels={
@@ -413,6 +415,7 @@ def test_widget_callers_keep_panel_parents_window_filtering_and_bundle_returns(
         assert calls == [] and vars(grab.app.pref) == before
         return
     from fontlabapp.qt.views import GlyphWindow
+
     assert sys.modules["grablab.grab"].GlyphWindow is GlyphWindow
     expected = [Path("a_font.png"), Path("a_font.svg")] * 2
     assert grab.grabGlyphWindows() == expected
@@ -420,8 +423,16 @@ def test_widget_callers_keep_panel_parents_window_filtering_and_bundle_returns(
     hidden.widgetViewport = widget("HiddenViewport")
     grab.pref.grab_also_invisible = True
     calls.clear()
-    assert grab.grabGlyphWindows() == expected + [Path("hidden.png"), Path("hidden.svg")] * 2
-    assert calls == [(viewport, "gv"), (glyph, "gw"), (hidden.widgetViewport, "gv"), (hidden, "gw")]
+    assert (
+        grab.grabGlyphWindows()
+        == expected + [Path("hidden.png"), Path("hidden.svg")] * 2
+    )
+    assert calls == [
+        (viewport, "gv"),
+        (glyph, "gw"),
+        (hidden.widgetViewport, "gv"),
+        (hidden, "gw"),
+    ]
     grab.pref.grab_also_invisible = False
     assert len(grab.grabFontWindows()) == 2
     assert vars(grab.app.pref) == before
@@ -486,6 +497,7 @@ def test_invalid_screen_geometry_fails_before_capture(grab):
 
 def test_named_viewport_capture_failure_restores_preferences(grab, monkeypatch):
     from test_snapshot import widget
+
     viewport = widget()
     viewport.objectName = "widgetViewport"
     glyph = types.SimpleNamespace(visible=True, findChildren=lambda cls: [viewport])

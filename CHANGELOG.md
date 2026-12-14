@@ -17,29 +17,38 @@ conflict preflight support, selects compatible local wheels and reports complete
 work before an installation failure. Exact reviewed-template byte parity and import-sentinel/wheel-order smoke checks pass. Existing focused installer tests pass (exit 0, 0.79 seconds).
 Consumer integration, released archives and native execution remain separate checks.
 
-
 ## Unreleased
 
 - The site uses fly-january 0.4.0 or later (remote theme assets).
+
 - The documentation requires fly-january 0.3.0 or later and builds with 0.3.0.
 
 - The PyPI project `fontlab-grablab` requires an owner-configured GitHub trusted publisher for `fontlabcom/fontlab-grablab`, workflow `release.yml`, environment `pypi`. PyPI records this publisher for both [v1.1.19 distributions](https://pypi.org/project/fontlab-grablab/1.1.19/#files).
+
 - Closed the source reconciliation for the App glyph viewport and Fly capture consumers (`090234b`, `fb981e3`). The v1.1.14 qualification recorded 206 tests and four module coverage checks (`9825e1d`).
+
 - Closed the repeated installer synchronization item. Issue 258 recorded the Instamix decision (`bc54205`), and the v1.1.19 source archive contains the reviewed 1.0.18 template from `f383b9b` byte-for-byte.
+
 - Closed Issue 271’s main integration, release CI and archive checks. The [release run](https://github.com/fontlabcom/fontlab-grablab/actions/runs/44418483962) passed at `0797733`. Both PyPI downloads match the GitHub release digests, and the source archive contains the installer and all four menu scripts.
+
 - Closed the installer guide mirror repair at `f383b9b`. The [documentation build and generated-output check](https://github.com/fontlabcom/fontlab-grablab/actions/runs/44417156065) passed for that source revision.
 
 - Site now uses the fly-january 0.2.1 theme (chrome: fontlab).
+
 - `install.vfpy` is now the stub from fontlab-python-instamix 1.0.15. It replaces an
   installed instamix older than 1.0.13 and puts the old copy back if the upgrade
   fails; linked checkouts and local builds are kept. A download that fails for
   lack of root certificates (FontLab 9 for macOS) is retried with the system curl.
+
 - Task-list cleanup (Issue 258): closed the shared-installer rows and the installer-sync-set decision. Evidence: `install.vfpy` is the fontlab-instamix stub (entry below); v1.1.16 is released at `90940e7`. Dropped the genuine-distribution matrix and docs-lineage rows as paperwork; test-infrastructure rows moved to the end of TODO.md.
+
 - `install.vfpy` is now the short fontlab-instamix stub. It installs
   fontlab-instamix from PyPI when it is missing, then installs this checkout from
   its `[tool.fontlab-install]` table. The large legacy installer is gone.
+
 - `tests/test_install_contract.py` keeps the declaration check and tests the stub and sdist;
   `tests/test_install_lifecycle.py` (legacy installer internals only) is removed.
+
 - README describes the stub install.
 
 ## 2026-11-15 — Shared installer source alignment
@@ -47,7 +56,6 @@ Consumer integration, released archives and native execution remain separate che
 Copied the reviewed shared installer exactly: dependency constraints and managed origins remain protected; inactive conditional dependencies are filtered before sibling execution in the resolver target Python. FontLab imports remain standard-library-only. Package identity, runtime APIs, dependency declarations, scripts, bundles and legal files are unchanged. Existing source-archive installer selection is retained. GrabLab contracts now require no-uv constraint refusal before script changes, preserve unlogged foreign scripts through uninstall, and verify managed-origin pins and declared optional metadata.
 
 Focused checks: 46 passed in 0.40s. This qualifies the local source candidate only. Independent review, combined-main/full delivery gates, genuine release/downloads, installed provider closure and admitted FontLab/native workflows remain separate. No owner-folder installation or native operation ran.
-
 
 ## 2026-11-14 — Functional work order documented
 
@@ -85,7 +93,6 @@ Focused checks: 46 passed in 0.40s. This qualifies the local source candidate on
   build, 36 documentation tests and 50-file clean-rebuild parity pass. Final
   containing-commit output, artifact installation and native proof remain separate.
 
-
 ## 2026-11-12 — D46 documentation pass (Issue 250)
 
 - Landed on `main` this session: `e3644bd` (2026-11-10 entry), `e71be0f` (historical helper dispositions, 2026-11-11), `3d5209b` (install-contract fake matches installed App metadata, owner change) and `3022a89` (TODO: decide whether Grablab joins the `install.vfpy` sync set). No source changed in this pass.
@@ -120,7 +127,7 @@ installed-wheel run remains open. No code changed.
   folder; the link target is never written. A directory where a script file
   belongs is still refused.
 - Required packages are installed on every run. Packages that no package
-  index carries (the fontlab-* packages, pythonqtside) are installed from
+  index carries (the fontlab-\* packages, pythonqtside) are installed from
   checkouts beside this one through their own `install.vfpy`, once per run
   and safe against cycles. uv receives every other requirement, so version
   ranges, markers and extras are enforced. Without uv, sibling checkouts are
@@ -164,9 +171,9 @@ These are dated results at the stated source/version and acceptance surface. The
 
 Four-mode icon source466d986 and paired screenshot source90c1842 are bounded verified deliveries, not current implementation tasks. Whole-desktop/all-configurations/dialog restoration/Issue122Appsmoke remain open, with owner font creation/export waiver intact. Historical passing results retain their dated source and acceptance scope in the entries above and original history below. This documentation change creates no new runtime acceptance.
 
----
-this_file: CHANGELOG.md
----
+______________________________________________________________________
+
+## this_file: CHANGELOG.md
 
 ## 2026-11-03 — fixes from runs inside FontLab 9
 
@@ -183,6 +190,7 @@ this_file: CHANGELOG.md
 ## 2026-11-03 — install.vfpy fixes from runs inside FontLab 9
 
 Verified by installing all nine packages inside FontLab 9 (Python 3.11.6, arm64).
+
 - Dependencies with console scripts (glyphsLib, fontTools) failed: uv writes them to
   `site-packages/../../../bin`, which resolves through the venv link to the FontLab
   folder. `bin`, `share` and `include` there now link back into `.venv`.
@@ -226,6 +234,7 @@ tree or an untagged HEAD) and `install.vfpy` (editable install into FontLab's ve
 from inside FontLab). Version stays hatch-vcs from `vX.Y.Z` tags.
 
 <!-- workspace-handoff:2026-11-03 -->
+
 ## 2026-11-03 — documentation handoff for November 2–3
 
 No new November 2–3 runtime delivery is attributed here; historical export evidence and current access holds remain retained.
@@ -240,6 +249,7 @@ no runtime source, installation, native session, branch/ref, release or site was
 changed by this documentation maintenance. Source/archive/ordinary/native and
 promotion acceptance remain separate claims. Detailed workspace evidence is
 recorded in the root CHANGELOG and retained verification reports.
+
 <!-- /workspace-handoff -->
 
 # Changelog
@@ -271,11 +281,13 @@ styles and presentation attributes. All12new parametrized controls failed first.
 Conservative refusal preserves the complete document; no cascade resolver added.
 
 Fresh commands (exit0):
+
 ```
 rtk proxy env PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 <svg-env>/bin/python -m pytest -q
 rtk proxy uvx ruff check src/grablab/svg.py tests/test_svg.py
 rtk proxy git diff --check
 ```
+
 119tests pass and Ruff/diff clean. Wait, but: actual screenshot rerenders and
 ordinary artifacts remain the root's separate gate; no native or tooling changes.
 
@@ -306,7 +318,6 @@ rtk proxy git diff --check
 All107tests pass; Ruff and diff checks exit0. Wait, but: this proves source
 regressions, not the root's separately required actual rendered acceptance or
 ordinary wheel qualification. No native call, live install, push or font work.
-
 
 ## 2026-10-26 — issue 131 final SVG review fixes
 
@@ -345,9 +356,11 @@ ordinary wheel qualification. No native call, live install, push or font work.
 - Add explicit SVG postprocessing: provenance-aware raster/vector mapping,
   namespaced inlining, coordinate widget tags on original paint elements,
   conservative opt-in duplicate cleanup, logical composition and restyling.
+
 - Preserve raw captures through exclusive new output files. Disclose ambiguous,
   unmatched and unsupported raster/semantic cases; distinguish source-name vector
   associations from exported pixel-equivalent matches.
+
 - Add optional Pillow/svgelements dependencies and host-free regression controls.
   Native screenshot and rendered-geometry acceptance remain separate.
 
@@ -364,7 +377,6 @@ ordinary wheel qualification. No native call, live install, push or font work.
 ## v0.2.1 (2026-10-16)
 
 Documentation and ignore-rule reconciliation since v0.2.0 (issue 101/104/106); no runtime changes. Release review: verification/issue-106/reviews/X5-fontlab-grablab.md.
-
 
 - Preserve all source functionality and license notices with migration hashes.
 - Add hatch-vcs wheel/sdist packaging, lazy imports and source annotations.
@@ -402,7 +414,6 @@ No open work in this repository. Its issue 101 migration scope is complete and r
 
 No open tasks. Workspace-level work is tracked in the parent TODO.md.
 
-
 ## Issue 131 — source candidate, native acceptance pending
 
 - Pair widget PNG/SVG by one collision-safe basename across image/JSON/UI members,
@@ -412,14 +423,16 @@ No open tasks. Workspace-level work is tracked in the parent TODO.md.
 - Stage bundles and publish exclusively with rollback; retain preference restoration.
 - Make the former SVG font/stroke substitutions explicit `restyle=True` opt-in.
 
-
 ### Issue 131 Task 1 review fixes
 
 - Restrict Designer properties to writable standard-control allowlists; retain
   read-only progress/spin display text in JSON and deduplicate checked state.
+
 - Include rendered descendants of hidden owned roots via relative visibility.
+
 - Measure visible contained menu/menu-bar action geometry/text; classify hidden,
   empty and clipped owned actions outside, and emit supported action/addaction UI.
+
 - Validate generated standard-control and menu XML with actual Qt5 uic.
 
 - Keep unnamed measured menu/menu-bar QAction content in FontSnap-compatible
@@ -433,7 +446,6 @@ No open tasks. Workspace-level work is tracked in the parent TODO.md.
 
 - Qualify paired native window/panel/canvas snapshots and actual composed vector, mono and wireframe screenshots; preserve ambiguous raster content.
 - Verify ordinary artifacts, 122 tests and changed-module coverage above80%; record the owner font-work waiver and remaining native integration limits.
-
 
 ## 2026-11-06 — bounded source reconciliation candidate
 
@@ -484,7 +496,6 @@ viewport resolves to a `YLighterWidget`. Tests: 53 pass.
 
 Added the product-specific light ProperDocs/MaterialX source/generated site and every-main source/output qualification workflow without private Pages operations. Runtime products and native acceptance are unchanged.
 
-
 ## 2026-11-07 — Exact frontend notices and English search assets
 
 Added exact upstream frontend notices and source-map provenance for the existing MaterialX 10.1.8 payload. Explicit English configuration and a small build hook reject language, corpus, reference, asset-set or hash drift before omitting the 35 unused language helpers. All nine retained core assets, original product legal files, guides, catalogue rows, media, runtime and dependency/build locks are preserved.
@@ -494,18 +505,15 @@ The strict site build and all 35 documentation tests pass. The complete new hook
 Private Pages configuration, grants, requests and publication remain owner-held; this source follow-up adds none.
 No product release or installation is claimed. Prior ordinary artifacts remain bound to their recorded revisions; a later Git revision changes genuine hatch-vcs metadata. Full current source archives include these documentation additions; no unchanged-sdist or whole-wheel identity is asserted. Native acceptance and owner installation remain separate.
 
-
 ## 2026-11-07 — installed icon path-tuple inventory refinement
 
 The current HTML/CSS contains 45 distinct ordered SVG path tuples. A complete scan of the four installed MaterialX icon families finds 43 exact installed matches and two unmatched Lucide tuples, refining the earlier known-candidate inventory. The additional installed match is the Font Awesome version caret-down. Its existing CSS header and full notice retain Font Awesome Free 7.1.0, Fonticons and CC-BY-4.0 icon attribution. The official NPM caret SVG has different raw path bytes; no unmodified-primary SVG, whole-geometry or optimizer-recipe equivalence is claimed. The two unmatched Lucide tuples retain their pinned SCSS source attribution.
 
 A new actual-output regression derives these counts and checks installed matches, unmatched CSS references and the caret header. It fails against the prior 42 count and passes with the corrected metadata. All 36 current documentation tests pass; full strict and independent exact-lock builds match every output byte and mode. Only the legal paragraph, corresponding inventory and legal search row change in the site. Runtime, packaging, generators, vendor assets, full notices, existing guidance and the Fly search fix remain exact. Fresh browser verification and independent review are recorded separately. No private Pages operation, delivery, installed-product upgrade or native acceptance is claimed.
 
-
 ## 2026-11-07 — Release-note attribution correction
 
 Removed the Pythonqtside-only relocation and sdist sentence from the Task11 documentation entry. All history before that entry remains byte-exact. The existing documentation checks and normal installed pre-push gate pass; WORK.md records their scope and limits.
-
 
 ## 2026-11-07 — Resolve complete source-installer requirements with uv
 

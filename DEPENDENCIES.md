@@ -6,8 +6,6 @@ this_file: DEPENDENCIES.md
 
 Only conditional installer requirements use `packaging==26.3` in an external uv-managed Python environment. FontLab itself imports only the standard library; no permanent project dependency was added. An unavailable helper fails before sibling execution.
 
-
-
 # Dependencies
 
 - hatchling and hatch-vcs: standard builds and Git-tag versioning.
@@ -17,8 +15,7 @@ Only conditional installer requirements use `packaging==26.3` in an external uv-
 - fontlab-fly >=1.3.0: retained menu scripts and the native smoke example access
   App and native Qt through Fly aliases. This is a source-installer consumer
   requirement; the library-only wheel keeps its direct App dependency.
-- Source installation explicitly requests `pyobjc-framework-Quartz>=10;
-  sys_platform == 'darwin'` for the macOS F5/F6 hotkey script. App retains its
+- Source installation explicitly requests `pyobjc-framework-Quartz>=10; sys_platform == 'darwin'` for the macOS F5/F6 hotkey script. App retains its
   optional `hotkeys` extra; the linked installer metadata writes Requires-Dist
   without optional dependency/Provides-Extra metadata, so the explicit override
   is needed. The library-only wheel does not activate that script or require Quartz.

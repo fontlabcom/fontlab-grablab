@@ -30,6 +30,7 @@
 # OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 """Lazy screenshot helpers; native access occurs when Grab is requested."""
+
 from importlib import import_module
 from typing import Any
 from importlib.metadata import PackageNotFoundError, version
@@ -48,7 +49,7 @@ def __getattr__(name: str) -> Any:
     try:
         value = import_module("grablab.grab").Grab
     except ModuleNotFoundError as error:
-        if error.name.split('.')[0] in {"fontlab", "PythonQt"}:
+        if error.name.split(".")[0] in {"fontlab", "PythonQt"}:
             raise RuntimeError("Grab requires native FontLab APIs") from error
         raise
     globals()[name] = value

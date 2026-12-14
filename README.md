@@ -219,7 +219,6 @@ embedding restricts external resources, so an SVG load event alone does not prov
 processing modes](https://www.w3.org/TR/SVG2/conform.html#secure-static-mode) and [image
 element](https://www.w3.org/TR/SVG2/embedded.html#ImageElement).
 
-
 ## Source installation and retained history — 2026-11-06
 
 The source sdist includes the four current `Scripts/GrabLab` scripts and

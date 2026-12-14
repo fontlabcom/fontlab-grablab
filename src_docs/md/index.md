@@ -4,7 +4,6 @@ this_file: src_docs/md/index.md
 
 # GrabLab
 
-
 Install `fontlab-grablab` for the `grablab` namespace, alongside `fontlab-fontlabapp>=1.2.0`. Python 3.11+ and native FontLab
 APIs are required for capture. Importing `grablab` itself is host-free; requesting Grab loads native APIs.
 
@@ -49,7 +48,6 @@ and every panel/window configuration remain separate integration checks.
 
 Migration provenance/licences are in MIGRATION.json; verification is in WORK.md. Versions derive from Git tags through
 hatch-vcs.
-
 
 ## Documentation map
 

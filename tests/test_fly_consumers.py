@@ -13,20 +13,35 @@ ROOT = Path(__file__).resolve().parents[1]
 SCRIPTS = ROOT / "Scripts/GrabLab"
 
 
-@pytest.mark.parametrize("path,expected", [
-    (SCRIPTS / "grablab_on_f5_mac.py", {"fly.ap", "fly.ap.hotkey", "grablab"}),
-    (SCRIPTS / "grablab_on_save.py", {"fly.ap", "grablab"}),
-    (ROOT / "examples/native_smoke.py", {
-        "fly.ap", "fly.ap.application.preflib", "fly.qt", "grablab",
-        "pathlib", "tempfile",
-    }),
-])
+@pytest.mark.parametrize(
+    "path,expected",
+    [
+        (SCRIPTS / "grablab_on_f5_mac.py", {"fly.ap", "fly.ap.hotkey", "grablab"}),
+        (SCRIPTS / "grablab_on_save.py", {"fly.ap", "grablab"}),
+        (
+            ROOT / "examples/native_smoke.py",
+            {
+                "fly.ap",
+                "fly.ap.application.preflib",
+                "fly.qt",
+                "grablab",
+                "pathlib",
+                "tempfile",
+            },
+        ),
+    ],
+)
 def test_authored_consumer_when_parsed_then_provider_imports_use_fly(path, expected):
     tree = ast.parse(path.read_text())
-    assert {node.module for node in ast.walk(tree) if isinstance(node, ast.ImportFrom)} == expected
-    assert not any(alias.name.startswith(("fontlabapp", "PythonQt"))
-                   for node in ast.walk(tree) if isinstance(node, ast.Import)
-                   for alias in node.names)
+    assert {
+        node.module for node in ast.walk(tree) if isinstance(node, ast.ImportFrom)
+    } == expected
+    assert not any(
+        alias.name.startswith(("fontlabapp", "PythonQt"))
+        for node in ast.walk(tree)
+        if isinstance(node, ast.Import)
+        for alias in node.names
+    )
 
 
 def test_embedded_main_when_parsed_then_only_example_application_uses_fly():
@@ -38,8 +53,10 @@ def test_embedded_main_when_parsed_then_only_example_application_uses_fly():
     assert isinstance(main.body[0], ast.ImportFrom)
     assert main.body[0].module == "fly.ap"
     assert [name.name for name in main.body[0].names] == ["Application"]
-    assert any(isinstance(node, ast.ImportFrom) and node.module == "fontlabapp"
-               for node in tree.body), "Library implementation keeps canonical imports"
+    assert any(
+        isinstance(node, ast.ImportFrom) and node.module == "fontlabapp"
+        for node in tree.body
+    ), "Library implementation keeps canonical imports"
     compile(tree, str(path), "exec")  # Compiling must not perform broad capture.
 
 
@@ -51,15 +68,27 @@ def install_standins(monkeypatch, **exports):
         monkeypatch.setitem(sys.modules, name, module)
 
 
-def test_save_script_when_connected_then_defers_capture_and_accepts_signal_bool(monkeypatch):
+def test_save_script_when_connected_then_defers_capture_and_accepts_signal_bool(
+    monkeypatch,
+):
     callbacks, captures = [], []
     action = SimpleNamespace(triggered=SimpleNamespace(connect=callbacks.append))
-    app = SimpleNamespace(ui=SimpleNamespace(menu=SimpleNamespace(
-        file=SimpleNamespace(save_font=SimpleNamespace(qaction=action)))))
-    install_standins(monkeypatch, **{
-        "fly.ap": {"__all__": ["app"], "app": app},
-        "grablab": {"Grab": lambda: SimpleNamespace(grabAll=lambda: captures.append("all"))},
-    })
+    app = SimpleNamespace(
+        ui=SimpleNamespace(
+            menu=SimpleNamespace(
+                file=SimpleNamespace(save_font=SimpleNamespace(qaction=action))
+            )
+        )
+    )
+    install_standins(
+        monkeypatch,
+        **{
+            "fly.ap": {"__all__": ["app"], "app": app},
+            "grablab": {
+                "Grab": lambda: SimpleNamespace(grabAll=lambda: captures.append("all"))
+            },
+        },
+    )
     runpy.run_path(str(SCRIPTS / "grablab_on_save.py"))
     assert len(callbacks) == 1 and not captures
     callbacks[0](True)
@@ -67,27 +96,38 @@ def test_save_script_when_connected_then_defers_capture_and_accepts_signal_bool(
     assert captures == ["all", "all"]
 
 
-def test_hotkey_script_when_run_then_preserves_registration_throttle_and_modal_route(monkeypatch):
+def test_hotkey_script_when_run_then_preserves_registration_throttle_and_modal_route(
+    monkeypatch,
+):
     bindings, captures, starts = [], [], []
     modal = SimpleNamespace(className=lambda: "QDialog")
     active = [None]
     app = SimpleNamespace(qapp=SimpleNamespace(activeModalWidget=lambda: active[0]))
-    hotkey = SimpleNamespace(on=lambda *args: bindings.append(args), run=lambda: starts.append(True))
+    hotkey = SimpleNamespace(
+        on=lambda *args: bindings.append(args), run=lambda: starts.append(True)
+    )
     grab = SimpleNamespace(
-        grabAll=lambda: captures.append("all"), newGrab=lambda: captures.append("new"),
+        grabAll=lambda: captures.append("all"),
+        newGrab=lambda: captures.append("new"),
         grabCanvas=lambda: captures.append("canvas"),
         grabWidget=lambda *args: captures.append(args),
         grabScreens=lambda screens: captures.append(screens),
     )
-    install_standins(monkeypatch, **{
-        "fly.ap": {"__all__": ["app"], "app": app},
-        "fly.ap.hotkey": {"HotkeyManager": lambda: hotkey},
-        "grablab": {"Grab": lambda: grab},
-    })
+    install_standins(
+        monkeypatch,
+        **{
+            "fly.ap": {"__all__": ["app"], "app": app},
+            "fly.ap.hotkey": {"HotkeyManager": lambda: hotkey},
+            "grablab": {"Grab": lambda: grab},
+        },
+    )
     monkeypatch.setenv("GRABLAB", "0")
     namespace = runpy.run_path(str(SCRIPTS / "grablab_on_f5_mac.py"))
     assert starts == [True] and [binding[0] for binding in bindings] == ["F5", "F6"]
-    assert [binding[1] for binding in bindings] == [namespace["grab_start_all"], namespace["grab_start_canvas"]]
+    assert [binding[1] for binding in bindings] == [
+        namespace["grab_start_all"],
+        namespace["grab_start_canvas"],
+    ]
     assert all(binding[2] is namespace["grab_stop"] for binding in bindings)
     assert not captures
     assert namespace["grab_start_all"]() is False and not captures
@@ -107,7 +147,9 @@ def test_hotkey_script_when_run_then_preserves_registration_throttle_and_modal_r
 
 
 @pytest.mark.parametrize("fail", [False, True])
-def test_native_smoke_with_standins_when_capture_finishes_or_fails_then_cleans_up(monkeypatch, fail):
+def test_native_smoke_with_standins_when_capture_finishes_or_fails_then_cleans_up(
+    monkeypatch, fail
+):
     applications, widgets, directories = [], [], []
 
     def application(**kwargs):
@@ -117,7 +159,9 @@ def test_native_smoke_with_standins_when_capture_finishes_or_fails_then_cleans_u
         return app
 
     def widget():
-        item = SimpleNamespace(resize=lambda *size: None, deleteLater=lambda: widgets.append("deleted"))
+        item = SimpleNamespace(
+            resize=lambda *size: None, deleteLater=lambda: widgets.append("deleted")
+        )
         widgets.append(item)
         return item
 
@@ -137,12 +181,17 @@ def test_native_smoke_with_standins_when_capture_finishes_or_fails_then_cleans_u
 
         return SimpleNamespace(newGrab=lambda: None, grabWidget=grab_widget)
 
-    install_standins(monkeypatch, **{
-        "fly.ap": {"Application": application},
-        "fly.ap.application.preflib": {"PrefLib": lambda app: SimpleNamespace(app=app)},
-        "fly.qt": {"QtGui": SimpleNamespace(QWidget=widget)},
-        "grablab": {"Grab": capture},
-    })
+    install_standins(
+        monkeypatch,
+        **{
+            "fly.ap": {"Application": application},
+            "fly.ap.application.preflib": {
+                "PrefLib": lambda app: SimpleNamespace(app=app)
+            },
+            "fly.qt": {"QtGui": SimpleNamespace(QWidget=widget)},
+            "grablab": {"Grab": capture},
+        },
+    )
     if fail:
         with pytest.raises(RuntimeError, match="owned capture failure"):
             runpy.run_path(str(ROOT / "examples/native_smoke.py"))

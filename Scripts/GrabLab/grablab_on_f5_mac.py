@@ -1,4 +1,4 @@
-#FLM: GrabLab: Screengrab on F5/F6 Mac
+# FLM: GrabLab: Screengrab on F5/F6 Mac
 # this_file: Scripts/GrabLab/grablab_on_f5_mac.py
 
 from fly.ap import *
@@ -6,11 +6,14 @@ from grablab import Grab
 from fly.ap.hotkey import HotkeyManager
 import os, time
 
+
 def set_timestamp():
     os.environ["GRABLAB"] = str(time.time())
 
+
 def get_timestamp():
     return float(os.environ.get("GRABLAB", 0))
+
 
 def grab_start_all():
     delay = 2
@@ -26,6 +29,7 @@ def grab_start_all():
         set_timestamp()
     return False
 
+
 def grab_start_canvas():
     delay = 2
     if get_timestamp() <= time.time() - delay:
@@ -34,6 +38,7 @@ def grab_start_canvas():
         grab.grabCanvas()
         set_timestamp()
     return False
+
 
 def grab_stop():
     set_timestamp()

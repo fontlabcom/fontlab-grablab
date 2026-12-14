@@ -57,11 +57,19 @@ from .snapshot import embed_svg, free_bundle, native_list, snapshot, ui_xml, val
 svg_ns = "http://www.w3.org/2000/svg"
 ET.register_namespace("", svg_ns)
 
+
 @contextmanager
 def capture_preferences(grab: Any) -> Iterator[None]:
     """Restore only capture-related native preferences even after failure."""
-    keys = ("developerOpenGL", "editorOutlineThickness", "editorFocus", "generalDarkGlyph")
-    saved = {key: getattr(grab.app.pref, key) for key in keys if hasattr(grab.app.pref, key)}
+    keys = (
+        "developerOpenGL",
+        "editorOutlineThickness",
+        "editorFocus",
+        "generalDarkGlyph",
+    )
+    saved = {
+        key: getattr(grab.app.pref, key) for key in keys if hasattr(grab.app.pref, key)
+    }
     try:
         grab.setAppPrefs()
         yield
@@ -73,10 +81,12 @@ def capture_preferences(grab: Any) -> Iterator[None]:
 
 def with_capture_preferences(function: Callable[..., Any]) -> Callable[..., Any]:
     """Scope preference adjustments to actual capture operations."""
+
     @wraps(function)
     def wrapped(self: Any, *args: Any, **kwargs: Any) -> Any:
         with capture_preferences(self):
             return function(self, *args, **kwargs)
+
     return wrapped
 
 
@@ -130,7 +140,7 @@ class Grab(object):
         self.app.pref.editorFocus = False
         self.app.ws.updateActiveViewport()
 
-    def tmpPath(self, suffix: Any="") -> Any:
+    def tmpPath(self, suffix: Any = "") -> Any:
         tmpFile = tempfile.NamedTemporaryFile(suffix=suffix)
         tmpPath = self.path(tmpFile.name)
         tmpFile.close()
@@ -139,7 +149,7 @@ class Grab(object):
     def addSizeToPath(self, path: Any, width: Any, height: Any) -> Any:
         return path.with_name(f"{path.stem}_{width}x{height}{path.suffix}")
 
-    def path(self, path: Any, folder: Any=False) -> Any:
+    def path(self, path: Any, folder: Any = False) -> Any:
         path = Path(path)
         if folder:
             if not path.is_dir():
@@ -155,41 +165,53 @@ class Grab(object):
         else:
             return self.path(self.pref.folder_base, folder=True)
 
-    def getGrabPath(self, name: Any, format: Any, dup: Any=0) -> Any:
+    def getGrabPath(self, name: Any, format: Any, dup: Any = 0) -> Any:
         if getattr(self, "_bundle_base", None) is not None:
             return self._bundle_base.with_suffix("." + format)
         while True:
             dupstr = f"_{dup}" if dup else ""
-            path = self.path(Path(self.grab_folder,
-                f"{self.pref.naming_prefix}{name}_{self.timestamp}{self.grab_suffix}{dupstr}.{format}"))
+            path = self.path(
+                Path(
+                    self.grab_folder,
+                    f"{self.pref.naming_prefix}{name}_{self.timestamp}{self.grab_suffix}{dupstr}.{format}",
+                )
+            )
             if not path.exists():
                 return free_bundle(path) if format in ("png", "svg") else path
             dup += 1
 
     @with_capture_preferences
-    def getCanvasSVG(self, path: Any, title: Any="", description: Any="") -> Any:
+    def getCanvasSVG(self, path: Any, title: Any = "", description: Any = "") -> Any:
         tmp = self.tmpPath(suffix=".svg")
         try:
             self.app.ws.exportTo(tmp, "SVG")
             self.optimizeSVG(tmp, title, description)
-            return shutil.move(tmp, self.path(path)) if self.path(tmp).is_file() else None
+            return (
+                shutil.move(tmp, self.path(path)) if self.path(tmp).is_file() else None
+            )
         finally:
             tmp.unlink(missing_ok=True)
 
     @with_capture_preferences
-    def getCanvasPDF(self, path: Any, title: Any="", description: Any="") -> Any:
+    def getCanvasPDF(self, path: Any, title: Any = "", description: Any = "") -> Any:
         tmp = self.tmpPath(suffix=".pdf")
         try:
             self.app.ws.exportTo(tmp, "PDF")
-            return shutil.move(tmp, self.path(path)) if self.path(tmp).is_file() else None
+            return (
+                shutil.move(tmp, self.path(path)) if self.path(tmp).is_file() else None
+            )
         finally:
             tmp.unlink(missing_ok=True)
 
     @with_capture_preferences
-    def getPixmapPNG(self, pixmap: Any, path: Any, title: Any="", description: Any="") -> Any:
+    def getPixmapPNG(
+        self, pixmap: Any, path: Any, title: Any = "", description: Any = ""
+    ) -> Any:
         return self._saveImagePNG(pixmap.toImage(), path, title, description)
 
-    def _saveImagePNG(self, image: Any, path: Any, title: str="", description: str="") -> Any:
+    def _saveImagePNG(
+        self, image: Any, path: Any, title: str = "", description: str = ""
+    ) -> Any:
         """Save the owned image with the current bundle's complete metadata."""
         path = self.path(path)
         if path.exists():
@@ -198,16 +220,24 @@ class Grab(object):
         if record is not None:
             record["pixels"] = [value(image, "width"), value(image, "height")]
             record["dpr"] = value(image, "devicePixelRatio")
-            image.setText("grablab", json.dumps(record, ensure_ascii=False, sort_keys=True))
-        image.setDotsPerMeterX(value(image, "dotsPerMeterX") * value(image, "devicePixelRatio"))
-        image.setDotsPerMeterY(value(image, "dotsPerMeterY") * value(image, "devicePixelRatio"))
+            image.setText(
+                "grablab", json.dumps(record, ensure_ascii=False, sort_keys=True)
+            )
+        image.setDotsPerMeterX(
+            value(image, "dotsPerMeterX") * value(image, "devicePixelRatio")
+        )
+        image.setDotsPerMeterY(
+            value(image, "dotsPerMeterY") * value(image, "devicePixelRatio")
+        )
         image.setText("Title", title)
         image.setText("Description", description)
         saved = image.save(path)
         return path if saved and path.is_file() else None
 
     @with_capture_preferences
-    def getWidgetSVG(self, widget: Any, path: Any, title: Any="", description: Any="") -> Any:
+    def getWidgetSVG(
+        self, widget: Any, path: Any, title: Any = "", description: Any = ""
+    ) -> Any:
         tmp = self.tmpPath(suffix=".svg")
         path = self.path(path)
         if path.exists():
@@ -219,7 +249,7 @@ class Grab(object):
         svg_gen.setTitle(title)
         svg_gen.setDescription(description)
         svg_gen.setOutputDevice(svg_io)
-        #svg_gen.setFileName(tmp)
+        # svg_gen.setFileName(tmp)
         widget.render(svg_gen)
         svg = svg_io.data().data().decode("utf-8")
         tmp.write_text(svg, encoding="utf-8")
@@ -228,7 +258,14 @@ class Grab(object):
             embed_svg(tmp, self._bundle_record)
         return shutil.move(tmp, self.path(path)) if self.path(tmp).is_file() else None
 
-    def optimizeSVG(self, path: Any, title: Any="", description: Any="", *, restyle: bool=False) -> Any:
+    def optimizeSVG(
+        self,
+        path: Any,
+        title: Any = "",
+        description: Any = "",
+        *,
+        restyle: bool = False,
+    ) -> Any:
         if not self.path(path).is_file():
             return
         root = ET.parse(path).getroot()
@@ -276,20 +313,58 @@ class Grab(object):
 
     def _exportRecord(self, target: Path, kind: str, size: list) -> dict:
         """Describe non-widget image frames without inventing Designer controls."""
-        return {"manifest": {"tool": "grablab", "version": 2, "build": "", "units": "Logical image frame, origin top-left; pixels / size maps to raster"},
-            "shot": 1, "target": kind, "root": kind, "scope": kind, "class": "",
-            "title": target.stem, "titlebar": False, "file": target.name, "size": size,
-            "pixels": None, "dpr": None, "colorspace": "unknown", "theme": "unknown", "background": None,
-            "state": "", "note": "", "parts": [], "opened_from": "", "popup_parent": "", "opener": {},
+        return {
+            "manifest": {
+                "tool": "grablab",
+                "version": 2,
+                "build": "",
+                "units": "Logical image frame, origin top-left; pixels / size maps to raster",
+            },
+            "shot": 1,
+            "target": kind,
+            "root": kind,
+            "scope": kind,
+            "class": "",
+            "title": target.stem,
+            "titlebar": False,
+            "file": target.name,
+            "size": size,
+            "pixels": None,
+            "dpr": None,
+            "colorspace": "unknown",
+            "theme": "unknown",
+            "background": None,
+            "state": "",
+            "note": "",
+            "parts": [],
+            "opened_from": "",
+            "popup_parent": "",
+            "opener": {},
             "context": {"window": "", "checked": [], "outside": {}, "reaches": {}},
-            "taken": time.strftime("%Y-%m-%d %H:%M:%S"), "rects": {}, "texts": {}, "x_ray": False, "nodes": [],
-            "extensions": {"schema": "grablab.capture/1", "capture_kind": kind, "widgets": [], "truncated": False,
-                "limits": ["No QWidget semantics or Designer UI for this export; no document mutation"]}}
+            "taken": time.strftime("%Y-%m-%d %H:%M:%S"),
+            "rects": {},
+            "texts": {},
+            "x_ray": False,
+            "nodes": [],
+            "extensions": {
+                "schema": "grablab.capture/1",
+                "capture_kind": kind,
+                "widgets": [],
+                "truncated": False,
+                "limits": [
+                    "No QWidget semantics or Designer UI for this export; no document mutation"
+                ],
+            },
+        }
 
-    def _publishBundle(self, target: Path, paths: list, record: dict, *, designer: bool=False) -> list:
+    def _publishBundle(
+        self, target: Path, paths: list, record: dict, *, designer: bool = False
+    ) -> list:
         """Reuse staged exclusive links and roll back only this bundle's links."""
         sidecar = self._bundle_base.with_suffix(".json")
-        sidecar.write_text(json.dumps(record, ensure_ascii=False, indent=2), encoding="utf-8")
+        sidecar.write_text(
+            json.dumps(record, ensure_ascii=False, indent=2), encoding="utf-8"
+        )
         sources = list(paths) + [sidecar]
         if designer:
             ui = self._bundle_base.with_suffix(".ui")
@@ -308,35 +383,73 @@ class Grab(object):
         return [path for path in published if path.suffix in (".png", ".svg")]
 
     @with_capture_preferences
-    def _grabScreen(self, screen: Any, screenid: Any, *, formats: Any=None) -> list:
-        formats = formats if formats is not None else tuple(fmt for fmt in ("png", "svg") if getattr(self.pref, "grab_" + fmt))
+    def _grabScreen(self, screen: Any, screenid: Any, *, formats: Any = None) -> list:
+        formats = (
+            formats
+            if formats is not None
+            else tuple(
+                fmt for fmt in ("png", "svg") if getattr(self.pref, "grab_" + fmt)
+            )
+        )
         if not formats:
             return []
         target = self.getGrabPath(f"sc{screenid}{self.dark}", formats[0])
         geometry = value(screen, "geometry")
         size = [value(geometry, "width"), value(geometry, "height")]
-        if not all(isinstance(n, (int, float)) and math.isfinite(n) and n > 0 for n in size):
+        if not all(
+            isinstance(n, (int, float)) and math.isfinite(n) and n > 0 for n in size
+        ):
             raise ValueError("Screen geometry requires a positive logical size")
         record = self._exportRecord(target, "screen-raster", size)
-        record["extensions"].update(representation="raster-backed SVG wrapper", screen_name=value(screen, "name", ""),
-            desktop_geometry=[value(geometry, "x"), value(geometry, "y"), *size])
-        record["extensions"]["limits"].append("Screen SVG embeds one actual screen raster; it is not desktop vectorization")
+        record["extensions"].update(
+            representation="raster-backed SVG wrapper",
+            screen_name=value(screen, "name", ""),
+            desktop_geometry=[value(geometry, "x"), value(geometry, "y"), *size],
+        )
+        record["extensions"]["limits"].append(
+            "Screen SVG embeds one actual screen raster; it is not desktop vectorization"
+        )
         with tempfile.TemporaryDirectory(dir=self.grab_folder) as folder:
             self._bundle_base, self._bundle_record = Path(folder) / target.name, record
             try:
                 png = self._bundle_base.with_suffix(".png")
-                if self.getPixmapPNG(screen.grabWindow(0), png, target.stem, f"Screen {screenid}") is None:
+                if (
+                    self.getPixmapPNG(
+                        screen.grabWindow(0), png, target.stem, f"Screen {screenid}"
+                    )
+                    is None
+                ):
                     return []
                 paths = [png] if "png" in formats else []
                 if "svg" in formats:
                     width, height = size
-                    root = ET.Element(f"{{{svg_ns}}}svg", width=str(width), height=str(height), viewBox=f"0 0 {width} {height}")
+                    root = ET.Element(
+                        f"{{{svg_ns}}}svg",
+                        width=str(width),
+                        height=str(height),
+                        viewBox=f"0 0 {width} {height}",
+                    )
                     ET.SubElement(root, f"{{{svg_ns}}}title").text = target.stem
-                    ET.SubElement(root, f"{{{svg_ns}}}desc").text = "Raster-backed screen capture; not a vectorized desktop"
-                    ET.SubElement(root, f"{{{svg_ns}}}image", {"x": "0", "y": "0", "width": str(width), "height": str(height), "preserveAspectRatio": "none",
-                        "{http://www.w3.org/1999/xlink}href": "data:image/png;base64," + base64.b64encode(png.read_bytes()).decode("ascii")})
+                    ET.SubElement(
+                        root, f"{{{svg_ns}}}desc"
+                    ).text = "Raster-backed screen capture; not a vectorized desktop"
+                    ET.SubElement(
+                        root,
+                        f"{{{svg_ns}}}image",
+                        {
+                            "x": "0",
+                            "y": "0",
+                            "width": str(width),
+                            "height": str(height),
+                            "preserveAspectRatio": "none",
+                            "{http://www.w3.org/1999/xlink}href": "data:image/png;base64,"
+                            + base64.b64encode(png.read_bytes()).decode("ascii"),
+                        },
+                    )
                     svg = self._bundle_base.with_suffix(".svg")
-                    ET.ElementTree(root).write(svg, encoding="utf-8", xml_declaration=True)
+                    ET.ElementTree(root).write(
+                        svg, encoding="utf-8", xml_declaration=True
+                    )
                     embed_svg(svg, record)
                     paths.append(svg)
                 return self._publishBundle(target, paths, record)
@@ -352,17 +465,18 @@ class Grab(object):
                 and screenid not in self.pref.grab_screens_only
             ):
                 continue
-            elif (
-                screens
-                and screenid not in screens
-            ):
+            elif screens and screenid not in screens:
                 continue
             paths.extend(self._grabScreen(screen, f"{screenid}"))
         return paths
 
-    def grabWidgetPNG(self, widget: Any, abbrtype: Any, name: Any, descriptor: Any="") -> Any:
+    def grabWidgetPNG(
+        self, widget: Any, abbrtype: Any, name: Any, descriptor: Any = ""
+    ) -> Any:
         if getattr(self, "_bundle_base", None) is None:
-            paths = self.grabWidget(widget, abbrtype, name, descriptor, _formats=("png",))
+            paths = self.grabWidget(
+                widget, abbrtype, name, descriptor, _formats=("png",)
+            )
             return next((path for path in paths if path.suffix == ".png"), None)
         grab_path = self.getGrabPath(f"{abbrtype}{self.dark}_{name}", "png")
         if path := self.getPixmapPNG(
@@ -375,9 +489,13 @@ class Grab(object):
         else:
             return None
 
-    def grabWidgetSVG(self, widget: Any, abbrtype: Any, name: Any, descriptor: Any="") -> Any:
+    def grabWidgetSVG(
+        self, widget: Any, abbrtype: Any, name: Any, descriptor: Any = ""
+    ) -> Any:
         if getattr(self, "_bundle_base", None) is None:
-            paths = self.grabWidget(widget, abbrtype, name, descriptor, _formats=("svg",))
+            paths = self.grabWidget(
+                widget, abbrtype, name, descriptor, _formats=("svg",)
+            )
             return next((path for path in paths if path.suffix == ".svg"), None)
         grab_path = self.getGrabPath(f"{abbrtype}{self.dark}_{name}", "svg")
         if path := self.getWidgetSVG(
@@ -391,12 +509,30 @@ class Grab(object):
             return None
 
     @with_capture_preferences
-    def grabWidget(self, widget: Any, abbrtype: Any, name: Any, descriptor: Any="", *, _formats: Any=None) -> Any:
+    def grabWidget(
+        self,
+        widget: Any,
+        abbrtype: Any,
+        name: Any,
+        descriptor: Any = "",
+        *,
+        _formats: Any = None,
+    ) -> Any:
         if not widget:
             return []
         target = self.getGrabPath(f"{abbrtype}{self.dark}_{name}", "png")
-        formats = _formats if _formats is not None else tuple(fmt for fmt in ("png", "svg") if getattr(self.pref, "grab_" + fmt))
-        record = snapshot(widget, target.stem, target.with_suffix("." + (formats[0] if formats else "png")).name)
+        formats = (
+            _formats
+            if _formats is not None
+            else tuple(
+                fmt for fmt in ("png", "svg") if getattr(self.pref, "grab_" + fmt)
+            )
+        )
+        record = snapshot(
+            widget,
+            target.stem,
+            target.with_suffix("." + (formats[0] if formats else "png")).name,
+        )
         # Stage a complete bundle; exclusive links never replace another capture.
         with tempfile.TemporaryDirectory(dir=self.grab_folder) as folder:
             self._bundle_base = Path(folder) / target.name
@@ -425,6 +561,7 @@ class Grab(object):
         from PythonQt.QtCore import QRectF
         from PythonQt.QtGui import QImage, QPainter
         from PythonQt.QtSvg import QSvgRenderer
+
         renderer = QSvgRenderer(str(source))
         try:
             if not value(renderer, "isValid", False):
@@ -441,29 +578,60 @@ class Grab(object):
                 renderer.render(painter, QRectF(0, 0, width, height))
             finally:
                 painter.end()
-            return self._saveImagePNG(image, destination, source.stem, "Canvas SVG rasterization")
+            return self._saveImagePNG(
+                image, destination, source.stem, "Canvas SVG rasterization"
+            )
         finally:
             renderer.deleteLater()
 
     def _grabCanvasBundle(self, name: str) -> list:
-        formats = tuple(fmt for fmt in ("png", "svg") if getattr(self.pref, "grab_" + fmt))
+        formats = tuple(
+            fmt for fmt in ("png", "svg") if getattr(self.pref, "grab_" + fmt)
+        )
         if not formats:
             return []
         target = self.getGrabPath(name, formats[0])
         with tempfile.TemporaryDirectory(dir=self.grab_folder) as folder:
             source = Path(folder) / target.with_suffix(".svg").name
-            if self.getCanvasSVG(source, title=target.stem, description=f"Glyph canvas export: {name}") is None:
+            if (
+                self.getCanvasSVG(
+                    source,
+                    title=target.stem,
+                    description=f"Glyph canvas export: {name}",
+                )
+                is None
+            ):
                 return []
-            viewbox = [float(n) for n in ET.parse(source).getroot().attrib["viewBox"].replace(",", " ").split()]
-            if len(viewbox) != 4 or not all(math.isfinite(n) for n in viewbox) or min(viewbox[2:]) <= 0:
+            viewbox = [
+                float(n)
+                for n in ET.parse(source)
+                .getroot()
+                .attrib["viewBox"]
+                .replace(",", " ")
+                .split()
+            ]
+            if (
+                len(viewbox) != 4
+                or not all(math.isfinite(n) for n in viewbox)
+                or min(viewbox[2:]) <= 0
+            ):
                 raise ValueError("Canvas SVG requires a finite positive viewBox")
             record = self._exportRecord(target, "canvas-export", viewbox[2:])
-            record["extensions"].update(source_viewBox=viewbox, representation="native workspace vector export",
-                frame_mapping={"source_origin": viewbox[:2], "logical_size": viewbox[2:], "raster_scale": None})
+            record["extensions"].update(
+                source_viewBox=viewbox,
+                representation="native workspace vector export",
+                frame_mapping={
+                    "source_origin": viewbox[:2],
+                    "logical_size": viewbox[2:],
+                    "raster_scale": None,
+                },
+            )
             if "png" in formats:
                 record["pixels"] = [math.ceil(n) for n in viewbox[2:]]
                 record["dpr"] = 1.0
-                record["extensions"]["frame_mapping"]["raster_scale"] = [record["pixels"][i] / viewbox[i + 2] for i in (0, 1)]
+                record["extensions"]["frame_mapping"]["raster_scale"] = [
+                    record["pixels"][i] / viewbox[i + 2] for i in (0, 1)
+                ]
             self._bundle_base, self._bundle_record = source, record
             try:
                 embed_svg(source, record)
@@ -484,9 +652,16 @@ class Grab(object):
     def grabCanvas(self) -> Any:
         paths = []
         original_dark = self.app.pref.generalDarkGlyph
-        for name, alternative, dark in (("gc", False, False), ("gca", True, False), ("gd", False, True), ("gad", True, True)):
+        for name, alternative, dark in (
+            ("gc", False, False),
+            ("gca", True, False),
+            ("gd", False, True),
+            ("gad", True, True),
+        ):
             if self.dark:
-                self.app.pref.generalDarkGlyph = not original_dark if dark else original_dark
+                self.app.pref.generalDarkGlyph = (
+                    not original_dark if dark else original_dark
+                )
             if alternative and (self.pref.grab_svg or self.pref.grab_png):
                 with alternative_view(self.app.ui.menu.view.alternative_view):
                     paths.extend(self._grabCanvasBundle(name))
@@ -500,7 +675,7 @@ class Grab(object):
 
         return paths
 
-    def grabPanel(self, name: Any, force_visible: Any=False) -> Any:
+    def grabPanel(self, name: Any, force_visible: Any = False) -> Any:
         paths = []
         panel = self.app.ui.panels[name]
         widget = panel.widget
@@ -524,7 +699,7 @@ class Grab(object):
                 paths.extend(self.grabWidget(widget, "p", name, f"{name} panel"))
         return paths
 
-    def grabPanels(self, force_visible: Any=False) -> Any:
+    def grabPanels(self, force_visible: Any = False) -> Any:
         paths = []
         for name in self.app.ui.panels.keys():
             if name not in ["font_map", "toolbar"]:
@@ -541,7 +716,9 @@ class Grab(object):
                 paths.extend(
                     self.grabWidget(
                         GlyphWindow(widget, self.app.ws).viewport,
-                        "gv", name, "Glyph window viewport"
+                        "gv",
+                        name,
+                        "Glyph window viewport",
                     )
                 )
                 paths.extend(self.grabWidget(widget, "gw", name, "Glyph window"))

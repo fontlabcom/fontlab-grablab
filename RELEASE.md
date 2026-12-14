@@ -9,10 +9,10 @@ Release: https://github.com/fontlabcom/fontlab-grablab/releases/tag/v0.2.0
 Code commit: `bee57151a305356b714463a79525e21e0604f706`. The annotated tag is unchanged; this document is
 completion evidence added after actual publication.
 
-| Asset | SHA256 |
-| --- | --- |
+| Asset                                                                                                                                                   | SHA256                                                             |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
 | [fontlab_grablab-0.2.0-py3-none-any.whl](https://github.com/fontlabcom/fontlab-grablab/releases/download/v0.2.0/fontlab_grablab-0.2.0-py3-none-any.whl) | `1df92b60f6e6377a8a5dfbefd6adbd3603b21d8dcc5012ad92910898e1cee8d6` |
-| [fontlab_grablab-0.2.0.tar.gz](https://github.com/fontlabcom/fontlab-grablab/releases/download/v0.2.0/fontlab_grablab-0.2.0.tar.gz) | `fc1f2a296b27e0b57450d3ba5033a9675aae690109415d2b640ca6a046559565` |
+| [fontlab_grablab-0.2.0.tar.gz](https://github.com/fontlabcom/fontlab-grablab/releases/download/v0.2.0/fontlab_grablab-0.2.0.tar.gz)                     | `fc1f2a296b27e0b57450d3ba5033a9675aae690109415d2b640ca6a046559565` |
 
 Published checksum asset: https://github.com/fontlabcom/fontlab-grablab/releases/download/v0.2.0/SHA256SUMS
 
