@@ -19,6 +19,8 @@ Consumer integration, released archives and native execution remain separate che
 
 ## Unreleased
 
+- The F5/F6 capture script has its FontLab menu label again. A formatter had changed `#FLM:` to `# FLM:`.
+
 - The site uses fly-january 0.4.0 or later (remote theme assets).
 
 - The documentation requires fly-january 0.3.0 or later and builds with 0.3.0.

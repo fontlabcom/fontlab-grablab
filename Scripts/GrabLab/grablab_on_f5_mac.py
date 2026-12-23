@@ -1,4 +1,4 @@
-# FLM: GrabLab: Screengrab on F5/F6 Mac
+#FLM: GrabLab: Screengrab on F5/F6 Mac
 # this_file: Scripts/GrabLab/grablab_on_f5_mac.py
 
 from fly.ap import *
