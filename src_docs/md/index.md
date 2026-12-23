@@ -4,10 +4,11 @@ this_file: src_docs/md/index.md
 
 # GrabLab
 
-Install `fontlab-grablab` for the `grablab` namespace, alongside `fontlab-fontlabapp>=1.2.0`. Python 3.11+ and native FontLab
-APIs are required for capture. Importing `grablab` itself is host-free; requesting Grab loads native APIs.
+GrabLab saves screenshots of FontLab panels, menus and windows as PNG or SVG files. You can also export the glyph canvas as PDF and inspect widget geometry in the accompanying JSON files for window captures.
 
-The retained menu scripts and native smoke example use `fontlab-fly>=1.3.0` for App and native Qt access.
+Capture requires FontLab 9.1 or later and Python 3.11 or later. Installing `fontlab-grablab` also installs `fontlab-fontlabapp>=1.2.0`. You can import `grablab` outside FontLab. Accessing `Grab` loads the native APIs.
+
+The Save and macOS hotkey scripts and the native smoke example use `fontlab-fly>=1.3.0` for App and native Qt access.
 Install Fly alongside GrabLab to run those consumers; the source installer declares it. The library-only wheel
 keeps App as its runtime dependency. GrabLab itself remains available through `grablab`.
 
@@ -15,7 +16,7 @@ keeps App as its runtime dependency. GrabLab itself remains available through `g
 from grablab import Grab
 capture = Grab(grab_canvas=False, grab_screens=False)
 capture.newGrab()
-paths = capture.grabPanel("elements")
+paths = capture.grabPanel("elements")  # Open the Elements panel first.
 ```
 
 Screenshots, native widget SVG, canvas SVG/PDF, panels, menus, glyph/font windows and screen capture retain the source
@@ -25,9 +26,9 @@ and temporary preference-library paths.
 Construction no longer alters rendering preferences or opens a confirmation dialog. Actual capture calls temporarily
 adjust OpenGL, outline thickness and pixel rendering, then restore them and the dark-glyph preference even on failure.
 Alternative-view exports pair their view toggles in finally blocks. Explicit `setAppPrefs()` applies settings directly;
-use capture methods for restoration. The preference library still saves GrabLab configuration when explicitly used.
+use capture methods for restoration. Creating `Grab` calls `preflib.save()` before applying keyword overrides.
 
-A failed QImage.save returns None even when a stale target exists. Filename collisions are handled iteratively,
+`getPixmapPNG` raises `FileExistsError` for an existing target and returns `None` if the image save fails. Filename collisions are handled iteratively,
 including existing directories. Menu capture returns all submenu paths. Failed screen saves are omitted from returned
 artifact lists. PNG and SVG preserve title/description metadata. `optimizeSVG(..., restyle=True)` explicitly opts into
 the old font/stroke substitutions; raw capture preserves them.
@@ -46,7 +47,7 @@ DPR2 and preference restoration. Four public grabCanvas variants also passed nat
 Designer files passed Qt5 uic. An owned CC0 sample was closed afterward with its source unchanged. Whole-desktop capture
 and every panel/window configuration remain separate integration checks.
 
-Migration provenance/licences are in MIGRATION.json; verification is in WORK.md. Versions derive from Git tags through
+Migration provenance/licences are in MIGRATION.json; past verification is in CHANGELOG.md. Versions derive from Git tags through
 hatch-vcs.
 
 ## Documentation map

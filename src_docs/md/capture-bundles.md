@@ -33,7 +33,7 @@ ancestors; they do not prove pixel ownership. Directly owned named actions absen
 `context.outside`; remote `reaches`, opener, build, theme and background stay explicitly unknown where unmeasured.
 Truncation and limitations are disclosed in JSON and the UI comment. Native SVG/PDF primitives retain their existing
 interfaces; high-level non-widget bundles are described below. Issue 131 ordinary-artifact and owned native acceptance
-is recorded in WORK.md.
+is recorded in CHANGELOG.md.
 
 Designer content uses writable properties for known standard controls; read-only progress/spin display text and
 unknown-class content remain in JSON. Numeric ranges/precision precede values, and checkable precedes the deduplicated

@@ -13,7 +13,7 @@ App >=1.2.0, Fly >=1.3.0 for the authored consumers, and
 the linked installer metadata needs the explicit Quartz requirement. See
 [DEPENDENCIES.md](https://github.com/fontlabcom/fontlab-grablab/blob/main/DEPENDENCIES.md) for its metadata boundary.
 
-To install into FontLab 9, open `install.vfpy` from a checkout in FontLab
+To install into FontLab 9.1 or later, open `install.vfpy` from a checkout in FontLab
 (double-click it or drop it onto FontLab), then restart FontLab. The file is a
 short stub that hands the work to
 [fontlab-instamix](https://github.com/fontlabcom/fontlab-python-instamix); if
@@ -43,9 +43,9 @@ owner installation, native acceptance or private Pages publication is qualified.
 
 The source installer owns these four current entry points. Their presence is not activation or native acceptance.
 
-| Script                                 | Public #FLM menu label           |
+| Script | Public #FLM menu label |
 | -------------------------------------- | -------------------------------- |
-| `Scripts/GrabLab/grablab_menu.py`      | GrabLab: Screengrab Main Menu    |
-| `Scripts/GrabLab/grablab_now.py`       | GrabLab: Screengrab All          |
+| `Scripts/GrabLab/grablab_menu.py` | GrabLab: Screengrab Main Menu |
+| `Scripts/GrabLab/grablab_now.py` | GrabLab: Screengrab All |
 | `Scripts/GrabLab/grablab_on_f5_mac.py` | GrabLab: Screengrab on F5/F6 Mac |
-| `Scripts/GrabLab/grablab_on_save.py`   | GrabLab: Screengrab on Save      |
+| `Scripts/GrabLab/grablab_on_save.py` | GrabLab: Screengrab on Save |

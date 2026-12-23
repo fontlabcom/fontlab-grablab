@@ -2,42 +2,13 @@
 this_file: README.md
 ---
 
-## Development status — 2026-11-05
-
-Canonical source inspected for this proposal: `91a03a858f50`. This is a dated source observation, not an installed or native acceptance claim.
-
-Keep capture and SVG/icon modes aligned with reviewed App APIs and current supported native bindings.
-
-Qualify genuine distributions and owned native capture/rendering separately; preserve archived source and existing input provenance.
-
-## Repository and development
-
-`src/` holds capture utilities; `examples/` shows their use; `tests/` covers offline behavior. `MIGRATION.json` records `legacy/source.tar.gz` at immutable Git revision `e74a8abc3888f2b829c2d3702f0b1f7fbeb6c0cb`; that path is historical, absent from the current tree and both distributions.
-
-Run `uv venv --python cpython-3.11-macos-aarch64-none`, then `uv pip install -e ../fontlab-fontlabapp -e ".[test,svg]"`, then `./test.sh`. The wrapper uses `--no-sync`, so prepare the environment first. Build with `uv build`.
-
-Keep runtime, ordinary installed artifacts, native workflows and published documentation as separate acceptance results. Track open checks in [TODO.md](TODO.md), the implementation route in [PLAN.md](PLAN.md), and dated evidence in [CHANGELOG.md](CHANGELOG.md).
-
-## Documentation source and build
-
-The [GrabLab guide](src_docs/md/index.md) uses fly-january 0.4.0 or later (remote theme assets) with the FontLab menu and footer. Build and test it from the repository root with Python 3.13:
-
-```sh
-uv venv --python 3.13 .local/docs-env
-. .local/docs-env/bin/activate
-uv pip install --require-hashes -r src_docs/requirements.txt
-sh src_docs/build.sh
-python -m unittest discover -s tests_docs -v
-```
-
-The strict build reads `src_docs/mkdocs.yml` and writes the tracked `docs/` site. Every main commit qualifies source/output identity and byte parity. Private Pages configuration and publication remain owner-held.
-
 # GrabLab
 
-Install `fontlab-grablab` for the `grablab` namespace, alongside `fontlab-fontlabapp>=1.2.0`. Python 3.11+ and native FontLab
-APIs are required for capture. Importing `grablab` itself is host-free; requesting Grab loads native APIs.
+GrabLab saves screenshots of FontLab panels, menus and windows as PNG or SVG files. You can also export the glyph canvas as PDF and inspect widget geometry in the accompanying JSON files for window captures.
 
-The retained menu scripts and native smoke example use `fontlab-fly>=1.3.0` for App and native Qt access.
+Capture requires FontLab 9.1 or later and Python 3.11 or later. Installing `fontlab-grablab` also installs `fontlab-fontlabapp>=1.2.0`. You can import `grablab` outside FontLab. Accessing `Grab` loads the native APIs.
+
+The Save and macOS hotkey scripts and the native smoke example use `fontlab-fly>=1.3.0` for App and native Qt access.
 Install Fly alongside GrabLab to run those consumers; the source installer declares it. The library-only wheel
 keeps App as its runtime dependency. GrabLab itself remains available through `grablab`.
 
@@ -45,7 +16,7 @@ keeps App as its runtime dependency. GrabLab itself remains available through `g
 from grablab import Grab
 capture = Grab(grab_canvas=False, grab_screens=False)
 capture.newGrab()
-paths = capture.grabPanel("elements")
+paths = capture.grabPanel("elements")  # Open the Elements panel first.
 ```
 
 Screenshots, native widget SVG, canvas SVG/PDF, panels, menus, glyph/font windows and screen capture retain the source
@@ -55,9 +26,9 @@ and temporary preference-library paths.
 Construction no longer alters rendering preferences or opens a confirmation dialog. Actual capture calls temporarily
 adjust OpenGL, outline thickness and pixel rendering, then restore them and the dark-glyph preference even on failure.
 Alternative-view exports pair their view toggles in finally blocks. Explicit `setAppPrefs()` applies settings directly;
-use capture methods for restoration. The preference library still saves GrabLab configuration when explicitly used.
+use capture methods for restoration. Creating `Grab` calls `preflib.save()` before applying keyword overrides.
 
-A failed QImage.save returns None even when a stale target exists. Filename collisions are handled iteratively,
+`getPixmapPNG` raises `FileExistsError` for an existing target and returns `None` if the image save fails. Filename collisions are handled iteratively,
 including existing directories. Menu capture returns all submenu paths. Failed screen saves are omitted from returned
 artifact lists. PNG and SVG preserve title/description metadata. `optimizeSVG(..., restyle=True)` explicitly opts into
 the old font/stroke substitutions; raw capture preserves them.
@@ -76,7 +47,7 @@ DPR2 and preference restoration. Four public grabCanvas variants also passed nat
 Designer files passed Qt5 uic. An owned CC0 sample was closed afterward with its source unchanged. Whole-desktop capture
 and every panel/window configuration remain separate integration checks.
 
-Migration provenance/licences are in MIGRATION.json; verification is in WORK.md. Versions derive from Git tags through
+Migration provenance/licences are in MIGRATION.json; past verification is in CHANGELOG.md. Versions derive from Git tags through
 hatch-vcs.
 
 ## Issue 131 capture bundles
@@ -108,7 +79,7 @@ ancestors; they do not prove pixel ownership. Directly owned named actions absen
 `context.outside`; remote `reaches`, opener, build, theme and background stay explicitly unknown where unmeasured.
 Truncation and limitations are disclosed in JSON and the UI comment. Native SVG/PDF primitives retain their existing
 interfaces; high-level non-widget bundles are described below. Issue 131 ordinary-artifact and owned native acceptance
-is recorded in WORK.md.
+is recorded in CHANGELOG.md.
 
 Designer content uses writable properties for known standard controls; read-only progress/spin display text and
 unknown-class content remain in JSON. Numeric ranges/precision precede values, and checkable precedes the deduplicated
@@ -228,7 +199,7 @@ App >=1.2.0, Fly >=1.3.0 for the authored consumers, and
 the linked installer metadata needs the explicit Quartz requirement. See
 [DEPENDENCIES.md](DEPENDENCIES.md) for its metadata boundary.
 
-To install into FontLab 9, open `install.vfpy` from a checkout in FontLab
+To install into FontLab 9.1 or later, open `install.vfpy` from a checkout in FontLab
 (double-click it or drop it onto FontLab), then restart FontLab. The file is a
 short stub that hands the work to
 [fontlab-instamix](https://github.com/fontlabcom/fontlab-python-instamix); if
