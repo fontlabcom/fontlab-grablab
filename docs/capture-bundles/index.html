@@ -384,10 +384,10 @@
     <ul class="md-nav__list" data-md-component="toc">
       
         <li class="md-nav__item">
-  <a href="#issue-131-capture-bundles" class="md-nav__link">
+  <a href="#widget-capture-bundles" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Issue 131 capture bundles
+        Widget capture bundles
       
     </span>
   </a>
@@ -526,10 +526,10 @@
     <ul class="md-nav__list" data-md-component="toc">
       
         <li class="md-nav__item">
-  <a href="#issue-131-capture-bundles" class="md-nav__link">
+  <a href="#widget-capture-bundles" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Issue 131 capture bundles
+        Widget capture bundles
       
     </span>
   </a>
@@ -566,7 +566,7 @@
 
 
 <h1 id="capture-bundles">Capture bundles</h1>
-<h2 id="issue-131-capture-bundles">Issue 131 capture bundles</h2>
+<h2 id="widget-capture-bundles">Widget capture bundles</h2>
 <p><code>grabWidget</code>, panel/window/menu captures, and standalone <code>grabWidgetPNG</code> / <code>grabWidgetSVG</code> reserve one basename across
 <code>.png</code>, <code>.svg</code>, <code>.json</code> and <code>.ui</code>. Image names no longer append physical pixel dimensions, so DPR 2 PNG and logical SVG
 stay paired. Existing image-only path list returns (and single-path methods) remain compatible; discover additive
@@ -589,9 +589,7 @@ contain document data. No source code is copied from FontSnap.</p>
 plugins are needed to load their classes. Coordinates describe widget rectangles, including portions clipped by
 ancestors; they do not prove pixel ownership. Directly owned named actions absent from rectangles populate
 <code>context.outside</code>; remote <code>reaches</code>, opener, build, theme and background stay explicitly unknown where unmeasured.
-Truncation and limitations are disclosed in JSON and the UI comment. Native SVG/PDF primitives retain their existing
-interfaces; high-level non-widget bundles are described below. Issue 131 ordinary-artifact and owned native acceptance
-is recorded in WORK.md.</p>
+The JSON and UI comment record truncation and other limits. Native SVG/PDF methods keep their existing interfaces.</p>
 <p>Designer content uses writable properties for known standard controls; read-only progress/spin display text and
 unknown-class content remain in JSON. Numeric ranges/precision precede values, and checkable precedes the deduplicated
 checked property. QMenu/QMenuBar actions have their visible, nonempty rectangles measured only when wholly inside the
@@ -603,15 +601,13 @@ requested images plus one JSON sidecar under a shared basename. Its SVG embeds t
 coordinates: <code>extensions.capture_kind="screen-raster"</code> explicitly discloses a raster-backed representation, not desktop
 vectorization. Actual PNG pixels/DPR and desktop geometry are retained. SVG-only still embeds a temporary PNG; it
 publishes no standalone PNG. <code>grabScreenPNG</code> retains its single PNG-path/None interface.</p>
-<p><code>grabCanvas()</code> keeps its four native workspace vector variants and optional PDF. Each enabled PNG renders the exact
-paired SVG through Qt QSvgRenderer into an owned QImage, with transparent initialization and guaranteed painter cleanup.
+<p><code>grabCanvas()</code> writes four named workspace vector exports and an optional PDF. The <code>gc</code> and <code>gca</code> names use the current glyph background and its alternative view. In a dark UI, <code>gd</code> and <code>gad</code> toggle the dark-glyph setting for the other background. In a light UI, they reuse the current background setting. Each enabled PNG renders the paired SVG with Qt’s <code>QSvgRenderer</code> on a transparent <code>QImage</code>.
 <code>extensions.capture_kind="canvas-export"</code>, <code>source_viewBox</code> and <code>frame_mapping</code> describe the native vector frame,
 logical dimensions and raster scale. PNG uses DPR1 at ceil(viewBox width/height); it does not claim correspondence to
 another editor viewport. PNG-only keeps its source SVG temporary; SVG-only skips rendering.</p>
 <p>These non-widget captures have empty semantic records and no fabricated <code>.ui</code>. They reuse exclusive staged publication,
 collision checks and failure rollback; rendering preferences and alternative/dark toggles restore on failure. Return
-lists still contain only image paths (plus the existing optional PDF). Source tests alone do not qualify native
-behavior. The four canvas variants were also checked in FontLab 9.0.9794; whole-desktop capture remains unqualified.</p>
+lists contain image paths and the optional PDF. Earlier testing checked the four named canvas exports in FontLab 9.0.9794. Light-theme canvas output and whole-desktop capture still need native checks.</p>
 
 
 

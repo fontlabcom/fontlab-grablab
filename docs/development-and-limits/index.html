@@ -387,6 +387,24 @@
         
       
       
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis" title="Development And Limits">
+    
+  
+    Development And Limits
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
       <a href="./" class="md-nav__link md-nav__link--active">
         
   
@@ -403,6 +421,49 @@
   
 
       </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+  
+    
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Development and limits
+    </label>
+    <ul class="md-nav__list" data-md-component="toc">
+      
+        <li class="md-nav__item">
+  <a href="#repository-and-development" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Repository and development
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#documentation-source-and-build" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Documentation source and build
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
       
     </li>
   
@@ -458,6 +519,36 @@
     
   
   
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Development and limits
+    </label>
+    <ul class="md-nav__list" data-md-component="toc">
+      
+        <li class="md-nav__item">
+  <a href="#repository-and-development" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Repository and development
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#documentation-source-and-build" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Documentation source and build
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
 </nav>
                   </div>
                 </div>
@@ -475,9 +566,20 @@
 
 
 <h1 id="development-and-limits">Development and limits</h1>
-<p>The maintained 090234b source/main and ordinary artifact milestone passed 149 tests per recorded run, with 85.12% grab and 96.65% SVG module coverage. These are source and ordinary results. The source installer now delegates the complete declared requirements to uv, including versions, markers and extras; the no-uv fallback remains presence-only. Native capture, macOS Accessibility, owner installation and script activation remain separate gates. No FontLab runtime, private historical helper or source installer is executed by this documentation build.</p>
-<p>MIGRATION.json remains unchanged. The five retained historical helpers (<code>copy_statusid.py</code>, <code>copy_statusid2.py</code>, <code>print_menu.py</code>, <code>print_uimenu.py</code>, <code>ui_hider.py</code>) remain private historical/manual evidence, not newly delivered or activated scripts. Recovery does not authorize restoring them over current source.</p>
-<p>Development uses the repository test recipe and its existing arm64 Python 3.11 host environment. Preserve the App adapter floor of 1.2.0, Fly &gt;=1.3.0 for authored consumers, and the direct Darwin Quartz dependency declared for source installation. One runtime owns application state. See the installation and capture pages for the complete public contracts and provenance. Private Pages configuration and publication remain owner-held.</p>
+<p>Follow the <a href="../">setup commands</a> and run <code>./test.sh</code> outside FontLab. It checks capture logic, SVG processing and the installer contract. Use FontLab to verify captures, menu commands and shortcuts. Installation, macOS Accessibility and Windows behavior require their own checks.</p>
+<p>The source installer now delegates the complete declared requirements to uv, including versions, markers and extras; the no-uv fallback remains presence-only.</p>
+<h2 id="repository-and-development">Repository and development</h2>
+<p><code>src/grablab/</code> holds the library. <code>Scripts/GrabLab/</code> holds the menu scripts. <code>examples/</code> contains the native smoke example and sample fonts. <code>tests/</code> covers offline behavior.</p>
+<p><a href="https://github.com/fontlabcom/fontlab-grablab/blob/main/MIGRATION.json">MIGRATION.json</a> records the historical source archive and its recovery revision. The archive and the five inactive helpers are outside the current distributions.</p>
+<h2 id="documentation-source-and-build">Documentation source and build</h2>
+<p>The guide uses fly-january 0.4.0 or later (remote theme assets) with the FontLab menu and footer. Build and test it from the repository root with Python 3.13:</p>
+<div class="highlight"><pre><span></span><code>uv<span class="w"> </span>venv<span class="w"> </span>--python<span class="w"> </span><span class="m">3</span>.13<span class="w"> </span>.local/docs-env
+.<span class="w"> </span>.local/docs-env/bin/activate
+uv<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>--require-hashes<span class="w"> </span>-r<span class="w"> </span>src_docs/requirements.txt
+sh<span class="w"> </span>src_docs/build.sh
+python<span class="w"> </span>-m<span class="w"> </span>unittest<span class="w"> </span>discover<span class="w"> </span>-s<span class="w"> </span>tests_docs<span class="w"> </span>-v
+</code></pre></div>
+<p>The strict ProperDocs build reads <code>src_docs/mkdocs.yml</code> and writes the tracked <code>docs/</code> site. The main workflow checks that the committed output matches a clean rebuild. The <a href="https://code.fontlab.com/fontlab-grablab/">GrabLab documentation</a> is public.</p>
 
 
 

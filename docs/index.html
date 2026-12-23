@@ -542,40 +542,33 @@
 
 
 <h1 id="grablab">GrabLab</h1>
-<p>Install <code>fontlab-grablab</code> for the <code>grablab</code> namespace, alongside <code>fontlab-fontlabapp&gt;=1.2.0</code>. Python 3.11+ and native FontLab
-APIs are required for capture. Importing <code>grablab</code> itself is host-free; requesting Grab loads native APIs.</p>
-<p>The retained menu scripts and native smoke example use <code>fontlab-fly&gt;=1.3.0</code> for App and native Qt access.
-Install Fly alongside GrabLab to run those consumers; the source installer declares it. The library-only wheel
-keeps App as its runtime dependency. GrabLab itself remains available through <code>grablab</code>.</p>
+<p>GrabLab saves screenshots of FontLab panels, menus and windows as PNG or SVG files. You can also export the glyph canvas as PDF and inspect widget geometry in the accompanying JSON files for window captures.</p>
+<p>Use FontLab 9.1 or later for a current installation. The package requires Python 3.11 or later. Installing <code>fontlab-grablab</code> also installs <code>fontlab-fontlabapp&gt;=1.2.44</code>. You can import <code>grablab</code> outside FontLab. Accessing <code>Grab</code> loads the native APIs.</p>
+<p>The source installer declares <code>fontlab-fly&gt;=1.3.0</code> for the Save script, macOS hotkey script and native smoke example. Install Fly separately if you installed only the GrabLab wheel and want to run those scripts from source.</p>
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">grablab</span><span class="w"> </span><span class="kn">import</span> <span class="n">Grab</span>
 <span class="n">capture</span> <span class="o">=</span> <span class="n">Grab</span><span class="p">(</span><span class="n">grab_canvas</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">grab_screens</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
 <span class="n">capture</span><span class="o">.</span><span class="n">newGrab</span><span class="p">()</span>
-<span class="n">paths</span> <span class="o">=</span> <span class="n">capture</span><span class="o">.</span><span class="n">grabPanel</span><span class="p">(</span><span class="s2">"elements"</span><span class="p">)</span>
+<span class="n">paths</span> <span class="o">=</span> <span class="n">capture</span><span class="o">.</span><span class="n">grabPanel</span><span class="p">(</span><span class="s2">"elements"</span><span class="p">)</span>  <span class="c1"># Open the Elements panel first.</span>
 </code></pre></div>
 <p>Screenshots, native widget SVG, canvas SVG/PDF, panels, menus, glyph/font windows and screen capture retain the source
 interfaces. An optional <code>Grab(application=app, **preferences)</code> reuses an existing context, useful for controlled capture
-and temporary preference-library paths.</p>
+and temporary preference-library paths. By default, captures go into a timestamped subfolder of <code>GrabLab</code> in your Pictures folder.</p>
 <p>Construction no longer alters rendering preferences or opens a confirmation dialog. Actual capture calls temporarily
-adjust OpenGL, outline thickness and pixel rendering, then restore them and the dark-glyph preference even on failure.
-Alternative-view exports pair their view toggles in finally blocks. Explicit <code>setAppPrefs()</code> applies settings directly;
-use capture methods for restoration. The preference library still saves GrabLab configuration when explicitly used.</p>
-<p>A failed QImage.save returns None even when a stale target exists. Filename collisions are handled iteratively,
-including existing directories. Menu capture returns all submenu paths. Failed screen saves are omitted from returned
+adjust OpenGL, outline thickness and editor focus. They restore these settings and the dark-glyph preference even on failure.
+Alternative-view exports restore the view in a <code>finally</code> block. Use the capture methods to restore preferences automatically. Calling <code>setAppPrefs()</code> directly leaves its changes applied. Creating <code>Grab</code> calls <code>preflib.save()</code> before applying keyword overrides.</p>
+<p><code>getPixmapPNG</code> raises <code>FileExistsError</code> for an existing target and returns <code>None</code> if the image save fails. Filename collisions are handled iteratively,
+including existing directories. Menu capture returns image paths for visible submenu actions. Failed screen saves are omitted from returned
 artifact lists. PNG and SVG preserve title/description metadata. <code>optimizeSVG(..., restyle=True)</code> explicitly opts into
 the old font/stroke substitutions; raw capture preserves them.</p>
-<div class="highlight"><pre><span></span><code><span class="c1"># Install the sibling dependency locally (arm64 Python 3.11, as in FontLab):</span>
+<div class="highlight"><pre><span></span><code><span class="c1"># On Apple silicon, use the same Python architecture as FontLab:</span>
 uv<span class="w"> </span>venv<span class="w"> </span>--python<span class="w"> </span>cpython-3.11-macos-aarch64-none
-uv<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>-e<span class="w"> </span>../fontlab-fontlabapp<span class="w"> </span>-e<span class="w"> </span><span class="s1">'.[test,svg]'</span>
+uv<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>-e<span class="w"> </span><span class="s1">'.[test]'</span>
 ./test.sh
 uv<span class="w"> </span>build
 </code></pre></div>
-<p><code>./test.sh</code> uses <code>--no-sync</code>; create the environment first. The suite covers capture, source-installer contracts and the four icon modes.
-Ordinary-wheel capture in FontLab 9.0.9794 verified actual Font/Glyph windows, canvas and four panels, paired metadata,
-DPR2 and preference restoration. Four public grabCanvas variants also passed native PNG/SVG/JSON checks; six actual
-Designer files passed Qt5 uic. An owned CC0 sample was closed afterward with its source unchanged. Whole-desktop capture
-and every panel/window configuration remain separate integration checks.</p>
-<p>Migration provenance/licences are in MIGRATION.json; verification is in WORK.md. Versions derive from Git tags through
-hatch-vcs.</p>
+<p><code>./test.sh</code> uses <code>--no-sync</code> and needs the prepared environment above. The suite covers capture, the source installer contract and the four icon modes. Designer compilation checks require Qt 5 <code>uic</code>.
+Earlier wheel tests in FontLab 9.0.9794 checked Font and Glyph windows, canvas exports, four panels, paired metadata, DPR 2 and preference restoration. Qt 5 <code>uic</code> checked six Designer files. Current native behavior, light-theme canvas output, whole-desktop capture and the remaining panel/window configurations still need verification.</p>
+<p>See <a href="https://github.com/fontlabcom/fontlab-grablab/blob/main/MIGRATION.json">MIGRATION.json</a> for provenance and licences and <a href="https://github.com/fontlabcom/fontlab-grablab/blob/main/CHANGELOG.md">CHANGELOG.md</a> for prior checks. Hatch VCS derives package versions from Git tags.</p>
 <h2 id="documentation-map">Documentation map</h2>
 <p>Read <a href="installation/">installation</a>, <a href="capture-bundles/">capture bundles</a>, <a href="svg-and-icons/">SVG and icons</a>, <a href="development-and-limits/">development and limits</a>, and <a href="licence/">licences</a>.</p>
 

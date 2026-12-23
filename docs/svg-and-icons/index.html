@@ -617,13 +617,13 @@ opacity/effects. Repeated antialiased edges can differ; compare processed render
 pixels matter. Raw inputs remain separate. Host-free tests and asset indexing do not establish native screenshot
 fidelity.</p>
 <h2 id="icon-representation-modes">Icon representation modes</h2>
-<p><code>process_images(root, mapping=None, icon_mode="inline-svg", output=None)</code> returns mode, linked/inlined/retained counts,
+<p><code>process_images(root, mapping=None, *, icon_mode="inline-svg", output=None)</code> returns mode, linked/inlined/retained counts,
 retained reasons and resolved targets. The existing <code>inline_images</code> API is unchanged. Modes:</p>
 <ul>
 <li><code>base64</code>: retain every image without indexing assets; mapping is optional.</li>
 <li><code>png-url</code>: link a matching exported PNG, preferring exact pixels; ties use
   sorted paths. Source-name matches use the manifest's standard PNG (then the
-  first sorted PNG variant). This is provenance, not visual equivalence.</li>
+  first sorted PNG variant). The link records the source association. If source-name candidates resolve to different exported PNGs, the embedded image stays in place.</li>
 <li><code>svg-url</code>: link the unique matched SVG without inserting its paths.</li>
 <li><code>inline-svg</code> (default): retain the existing namespaced vector substitution.</li>
 </ul>
