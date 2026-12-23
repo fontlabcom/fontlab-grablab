@@ -2,6 +2,14 @@
 this_file: WORK.md
 ---
 
+## 2026-12-23 — 1.1.21 release documentation
+
+Documented the four restored FontLab Scripts menu headers and checked the capture and installation guides against the source. Updated the release notes and replaced the obsolete bundled Fly CSS check with checks for the current remote theme.
+
+This pass ran 159 offline runtime tests and seven documentation checks against the existing generated site. Five runtime cases were excluded because they build an archive, can consult a sibling checkout, or invoke Qt 5 `uic`. The previous 164-test run and the fly-january 0.2.1 docs results below apply to earlier source.
+
+Next are the strict documentation rebuild and clean-output comparison, installer review, and live macOS, Windows and light-theme checks in [TODO.md](TODO.md). Private Pages remains owner-held.
+
 ## 2026-11-24 — Release and planning review
 
 PyPI identifies `fontlabcom/fontlab-grablab`, `release.yml` and environment `pypi` as the trusted publisher of both v1.1.19 files. Both downloads match the GitHub release SHA-256 digests. The sdist installer and four menu scripts match the release source. The release workflow passed `actionlint`, and all three local release scripts passed `bash -n`.

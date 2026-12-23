@@ -16,11 +16,9 @@ Record deferred checks and known limits plainly. Do not call untested native, in
 
 Choose the next substantial useful feature or shared fix and carry its affected providers and consumers together. Timebox supporting investigation; once focused checks establish a usable increment, continue functionality work. Queue detailed testing for a later pass with its concrete remaining checks instead of letting test infrastructure displace product delivery.
 
-## Current scope — 2026-11-05
+## Open scope
 
-Issue 230 documentation reconciliation is current. Issue 123 remains paused. The qualified Issue 207 isolated candidate is separate from canonical source, installed artifacts, native acceptance and publication. Reconcile that candidate with later work before integration. Issue 210 specifies future architecture; Issue 211 retains unfinished follow-up checks. Retained dated receipts describe their original source and acceptance surface only.
-
-Canonical source inspected for this proposal: `91a03a858f50`. This is a dated source observation, not an installed or native acceptance claim.
+Issue 123 remains paused. The qualified Issue 207 isolated candidate is separate from canonical source, installed artifacts, native acceptance and publication. Reconcile that candidate with later work before integration. Issue 210 specifies future architecture; Issue 211 retains unfinished follow-up checks. Retained dated receipts describe their original source and acceptance surface only.
 
 Keep capture and SVG/icon modes aligned with reviewed App APIs and current supported native bindings.
 
@@ -28,9 +26,7 @@ Qualify genuine distributions and owned native capture/rendering separately; pre
 
 ## Organization and checks
 
-`src/` holds capture utilities; `examples/` shows their use; `tests/` covers offline behavior. `MIGRATION.json` records `legacy/source.tar.gz` at immutable Git revision `e74a8abc3888f2b829c2d3702f0b1f7fbeb6c0cb`; that path is historical, absent from the current tree and both distributions.
-
-Run `uv venv --python cpython-3.11-macos-aarch64-none`, then `uv pip install -e ../fontlab-fontlabapp -e ".[test,svg]"`, then `./test.sh`. The wrapper uses `--no-sync`, so prepare the environment first. Build with `uv build`.
+`src/grablab/` holds the library. `Scripts/GrabLab/` holds the FontLab menu scripts, and `examples/` holds the native smoke example and fixtures. `tests/` covers offline behavior, `src_docs/md/` holds authored pages, and `tests_docs/` checks the documentation pipeline. `MIGRATION.json` records `legacy/source.tar.gz` at immutable Git revision `e74a8abc3888f2b829c2d3702f0b1f7fbeb6c0cb`; that path is historical, absent from the current tree and both distributions.
 
 ## Live font testing in FontLab (owner instruction, 2026-11-10)
 
@@ -50,15 +46,15 @@ FontLab, and don't close fonts from Python, because that has crashed the host.
 ## Rules
 
 - `import grablab` must stay host-free; native APIs load only when `Grab` is requested. Keep imports lazy; offline tests depend on it.
-- Capture calls temporarily change OpenGL, outline thickness, pixel rendering and the dark-glyph preference. Every change is restored in `finally`, including alternative-view toggles. Any new capture path needs a failure-path restoration test.
+- Capture calls temporarily change OpenGL, outline thickness and editor focus. Canvas capture can also change the dark-glyph preference. Every change is restored in `finally`, including alternative-view toggles. Any new capture path needs a failure-path restoration test.
 - Requires `fontlab-fontlabapp>=1.2.0`; its supported `qt.views.GlyphWindow` adapter resolves direct and named-child viewports. Use a qualified ordinary App artifact in isolated acceptance environments.
 - `MIGRATION.json` and the retained BSD-3-Clause notices record the source files. Preserve its Git-history recovery revision and hashes; do not restore the removed archive into current source.
 - Source sdists include the four current `Scripts/GrabLab` scripts and byte-exact `install.vfpy`; wheels remain library-only. The source override explicitly requests App >=1.2.0, Fly >=1.3.0 for authored consumers and Darwin Quartz >=10. The library-only wheel keeps App as its runtime dependency. With uv, the installer resolves the full declared requirement list; its no-uv fallback remains presence-only; native capture/installation and private Pages remain separate and held as applicable.
 
 ## Commands
 
-- Setup: `uv venv --python cpython-3.11-macos-aarch64-none && uv pip install -e ../fontlab-fontlabapp -e '.[test]'` (verify with `lipo -archs`).
-- Tests: `./test.sh` (= `uv run --no-sync python -m pytest "$@"`; `--no-sync` means the environment above must already exist). Build: `uv build`.
+- On Apple silicon, run `uv venv --python cpython-3.11-macos-aarch64-none`, then `uv pip install -e '.[test]'`. Verify the Python architecture with `lipo -archs .venv/bin/python`. When explicitly testing the sibling App checkout, add `-e ../fontlab-fontlabapp` to the install command. The `test` extra includes the SVG dependencies.
+- `./test.sh` runs `uv run --no-sync python -m pytest "$@"` in the prepared environment. Designer compilation checks require Qt 5 `uic`. Use `uv build` for a development build. `./build.sh` requires a clean release tag by default and replaces `dist/`.
 
 ## Host rules that apply here
 
@@ -75,7 +71,7 @@ FontLab, and don't close fonts from Python, because that has crashed the host.
 
 ## Proof and git
 
-- Offline tests (the 7 regression tests) are not native proof. Whole-desktop capture, open-font canvas export and every panel/window configuration are unproven; do not claim them.
+- Offline tests provide source evidence only. Keep current open-font canvas export, light-theme rendering, whole-desktop capture and the remaining panel/window configurations open pending native verification.
 - The canonical checkout is editable-installed into the owner's FontLab: preserve it and use an isolated successor for the current task. Do not move or re-create `v0.2.*` tags.
 
 ## Milestones and delivery
@@ -103,7 +99,7 @@ installing into its user folder or publishing a site.
 
 ## Private source/build-only documentation
 
-Author pages under `src_docs/md`. Configure fly-january 0.4.0 or later (remote theme assets) and FontLab chrome in `src_docs/mkdocs.yml`. Use the separate Python 3.13 environment from `src_docs/requirements.txt` and regenerate `docs/` with `sh src_docs/build.sh`. The main workflow qualifies direct source/output lineage and full ignored-output parity. Twelve private P/L operations remain owner-held; no Pages request or permission belongs here. Preserve runtime sources and native boundaries.
+Author pages under `src_docs/md/` and mirror each README section across those pages. `src_docs/mkdocs.yml` selects `fly-january-remote` and FontLab chrome. The requirements lock pins fly-january 0.4.0. Use a separate Python 3.13 environment with `src_docs/requirements.txt`. `sh src_docs/build.sh` runs a strict, clean ProperDocs build into tracked `docs/`. Run `python -m unittest discover -s tests_docs -v` against that output. The main workflow checks source/output lineage and committed-output parity. Twelve private P/L operations remain owner-held; no Pages request or permission belongs here. Preserve runtime sources and native boundaries.
 
 ## Integration rounds
 

@@ -4,9 +4,9 @@ this_file: src_docs/md/installation.md
 
 # Installation and retained scripts
 
-## Source installation and retained history — 2026-11-06
+## Source installation and retained scripts
 
-The source sdist includes the four current `Scripts/GrabLab` scripts and
+The source distribution includes the four `Scripts/GrabLab` scripts and
 `install.vfpy`; the wheel installs only the library. The source installer declares
 App >=1.2.0, Fly >=1.3.0 for the authored consumers, and
 `pyobjc-framework-Quartz>=10; sys_platform == 'darwin'` for the macOS F5/F6 hotkey script. App's optional `hotkeys` extra remains available;
@@ -14,13 +14,9 @@ the linked installer metadata needs the explicit Quartz requirement. See
 [DEPENDENCIES.md](https://github.com/fontlabcom/fontlab-grablab/blob/main/DEPENDENCIES.md) for its metadata boundary.
 
 To install into FontLab 9.1 or later, open `install.vfpy` from a checkout in FontLab
-(double-click it or drop it onto FontLab), then restart FontLab. The file is a
-short stub that hands the work to
-[fontlab-instamix](https://github.com/fontlabcom/fontlab-python-instamix); if
-instamix is not installed yet, the stub installs it from PyPI first. Instamix
-installs the package and its declared dependencies and records the install under
-the extension id `com.fontlab.grablab`. Owned tests do not establish native
-installation.
+(double-click it or drop it onto FontLab), then restart FontLab. The stub delegates to
+[fontlab-instamix](https://github.com/fontlabcom/fontlab-python-instamix).
+It reuses a compatible installation or checks local wheels. If no local wheels are present, it downloads from PyPI. Instamix installs the package, its scripts and declared dependencies under extension ID `com.fontlab.grablab`. Native installation on macOS and Windows still needs verification.
 
 Glyph-window capture uses App's supported adapter for both direct and named-child
 viewports. Missing viewports raise `LookupError`; visibility preferences, viewport
@@ -36,12 +32,11 @@ and distributions, with individual dispositions:
 - `print_uimenu.py`: manual Designer-menu export candidate; dialog and loader state need native qualification.
 - `ui_hider.py`: persisted visibility/watcher prototype; needs persistence ownership and visibility/signal restoration.
 
-Preservation does not deliver those runtime functions. No new cleanup deletion,
-owner installation, native acceptance or private Pages publication is qualified.
+These helpers are inactive. Native verification and private Pages publication remain pending.
 
 ## Current script catalogue
 
-The source installer owns these four current entry points. Their presence is not activation or native acceptance.
+The scripts declare these FontLab menu labels. Run **Screengrab Main Menu** to capture menus, **Screengrab All** for the configured capture set, or **Screengrab on Save** to capture when the Save action is triggered. On macOS, **Screengrab on F5/F6 Mac** registers F5 for screenshots and F6 for canvas export. The shortcuts still need live verification.
 
 | Script | Public #FLM menu label |
 | -------------------------------------- | -------------------------------- |

@@ -4,7 +4,7 @@ this_file: src_docs/md/capture-bundles.md
 
 # Capture bundles
 
-## Issue 131 capture bundles
+## Widget capture bundles
 
 `grabWidget`, panel/window/menu captures, and standalone `grabWidgetPNG` / `grabWidgetSVG` reserve one basename across
 `.png`, `.svg`, `.json` and `.ui`. Image names no longer append physical pixel dimensions, so DPR 2 PNG and logical SVG
@@ -31,9 +31,7 @@ Runtime capture cannot recreate layouts, signal connections, custom painting or 
 plugins are needed to load their classes. Coordinates describe widget rectangles, including portions clipped by
 ancestors; they do not prove pixel ownership. Directly owned named actions absent from rectangles populate
 `context.outside`; remote `reaches`, opener, build, theme and background stay explicitly unknown where unmeasured.
-Truncation and limitations are disclosed in JSON and the UI comment. Native SVG/PDF primitives retain their existing
-interfaces; high-level non-widget bundles are described below. Issue 131 ordinary-artifact and owned native acceptance
-is recorded in CHANGELOG.md.
+The JSON and UI comment record truncation and other limits. Native SVG/PDF methods keep their existing interfaces.
 
 Designer content uses writable properties for known standard controls; read-only progress/spin display text and
 unknown-class content remain in JSON. Numeric ranges/precision precede values, and checkable precedes the deduplicated
@@ -49,13 +47,11 @@ coordinates: `extensions.capture_kind="screen-raster"` explicitly discloses a ra
 vectorization. Actual PNG pixels/DPR and desktop geometry are retained. SVG-only still embeds a temporary PNG; it
 publishes no standalone PNG. `grabScreenPNG` retains its single PNG-path/None interface.
 
-`grabCanvas()` keeps its four native workspace vector variants and optional PDF. Each enabled PNG renders the exact
-paired SVG through Qt QSvgRenderer into an owned QImage, with transparent initialization and guaranteed painter cleanup.
+`grabCanvas()` writes four named workspace vector exports and an optional PDF. The `gc` and `gca` names use the current glyph background and its alternative view. In a dark UI, `gd` and `gad` toggle the dark-glyph setting for the other background. In a light UI, they reuse the current background setting. Each enabled PNG renders the paired SVG with Qt’s `QSvgRenderer` on a transparent `QImage`.
 `extensions.capture_kind="canvas-export"`, `source_viewBox` and `frame_mapping` describe the native vector frame,
 logical dimensions and raster scale. PNG uses DPR1 at ceil(viewBox width/height); it does not claim correspondence to
 another editor viewport. PNG-only keeps its source SVG temporary; SVG-only skips rendering.
 
 These non-widget captures have empty semantic records and no fabricated `.ui`. They reuse exclusive staged publication,
 collision checks and failure rollback; rendering preferences and alternative/dark toggles restore on failure. Return
-lists still contain only image paths (plus the existing optional PDF). Source tests alone do not qualify native
-behavior. The four canvas variants were also checked in FontLab 9.0.9794; whole-desktop capture remains unqualified.
+lists contain image paths and the optional PDF. Earlier testing checked the four named canvas exports in FontLab 9.0.9794. Light-theme canvas output and whole-desktop capture still need native checks.

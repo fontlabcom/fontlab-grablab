@@ -2,6 +2,19 @@
 this_file: CHANGELOG.md
 ---
 
+## 1.1.21 — 2026-12-23
+
+### FontLab menu scripts
+
+- Restored the FontLab menu headers for Screengrab Main Menu, Screengrab All and Screengrab on Save (`7c69f24`).
+- The F5/F6 capture script has its FontLab menu label again. A formatter had changed `#FLM:` to `# FLM:`.
+  Fixed in `81159e7`.
+
+### Documentation and development
+
+- Corrected the capture and installation guides, moved development notes to the development page, deduplicated the agent guide and ignored `coverage.json` (`7c69f24`).
+- Retired the bundled Fly 0.2.1 CSS reconciliation. The switch to the remote theme removed both local stylesheets and recorded the 0.4.0 wheel digest (`0d4bf83`). Current build and asset checks remained open.
+
 ## 2026-11-18 — Issue 271 documentation mirror repair
 
 Mirrored the current README installer instructions into the authored documentation.
@@ -17,9 +30,7 @@ conflict preflight support, selects compatible local wheels and reports complete
 work before an installation failure. Exact reviewed-template byte parity and import-sentinel/wheel-order smoke checks pass. Existing focused installer tests pass (exit 0, 0.79 seconds).
 Consumer integration, released archives and native execution remain separate checks.
 
-## Unreleased
-
-- The F5/F6 capture script has its FontLab menu label again. A formatter had changed `#FLM:` to `# FLM:`.
+## Earlier changes through 1.1.20
 
 - The site uses fly-january 0.4.0 or later (remote theme assets).
 

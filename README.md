@@ -6,11 +6,9 @@ this_file: README.md
 
 GrabLab saves screenshots of FontLab panels, menus and windows as PNG or SVG files. You can also export the glyph canvas as PDF and inspect widget geometry in the accompanying JSON files for window captures.
 
-Capture requires FontLab 9.1 or later and Python 3.11 or later. Installing `fontlab-grablab` also installs `fontlab-fontlabapp>=1.2.0`. You can import `grablab` outside FontLab. Accessing `Grab` loads the native APIs.
+Use FontLab 9.1 or later for a current installation. The package requires Python 3.11 or later. Installing `fontlab-grablab` also installs `fontlab-fontlabapp>=1.2.0`. You can import `grablab` outside FontLab. Accessing `Grab` loads the native APIs.
 
-The Save and macOS hotkey scripts and the native smoke example use `fontlab-fly>=1.3.0` for App and native Qt access.
-Install Fly alongside GrabLab to run those consumers; the source installer declares it. The library-only wheel
-keeps App as its runtime dependency. GrabLab itself remains available through `grablab`.
+The source installer declares `fontlab-fly>=1.3.0` for the Save script, macOS hotkey script and native smoke example. Install Fly separately if you installed only the GrabLab wheel and want to run those scripts from source.
 
 ```python
 from grablab import Grab
@@ -21,36 +19,31 @@ paths = capture.grabPanel("elements")  # Open the Elements panel first.
 
 Screenshots, native widget SVG, canvas SVG/PDF, panels, menus, glyph/font windows and screen capture retain the source
 interfaces. An optional `Grab(application=app, **preferences)` reuses an existing context, useful for controlled capture
-and temporary preference-library paths.
+and temporary preference-library paths. By default, captures go into a timestamped subfolder of `GrabLab` in your Pictures folder.
 
 Construction no longer alters rendering preferences or opens a confirmation dialog. Actual capture calls temporarily
-adjust OpenGL, outline thickness and pixel rendering, then restore them and the dark-glyph preference even on failure.
-Alternative-view exports pair their view toggles in finally blocks. Explicit `setAppPrefs()` applies settings directly;
-use capture methods for restoration. Creating `Grab` calls `preflib.save()` before applying keyword overrides.
+adjust OpenGL, outline thickness and editor focus. They restore these settings and the dark-glyph preference even on failure.
+Alternative-view exports restore the view in a `finally` block. Use the capture methods to restore preferences automatically. Calling `setAppPrefs()` directly leaves its changes applied. Creating `Grab` calls `preflib.save()` before applying keyword overrides.
 
 `getPixmapPNG` raises `FileExistsError` for an existing target and returns `None` if the image save fails. Filename collisions are handled iteratively,
-including existing directories. Menu capture returns all submenu paths. Failed screen saves are omitted from returned
+including existing directories. Menu capture returns image paths for visible submenu actions. Failed screen saves are omitted from returned
 artifact lists. PNG and SVG preserve title/description metadata. `optimizeSVG(..., restyle=True)` explicitly opts into
 the old font/stroke substitutions; raw capture preserves them.
 
 ```sh
-# Install the sibling dependency locally (arm64 Python 3.11, as in FontLab):
+# On Apple silicon, use the same Python architecture as FontLab:
 uv venv --python cpython-3.11-macos-aarch64-none
-uv pip install -e ../fontlab-fontlabapp -e '.[test,svg]'
+uv pip install -e '.[test]'
 ./test.sh
 uv build
 ```
 
-`./test.sh` uses `--no-sync`; create the environment first. The suite covers capture, source-installer contracts and the four icon modes.
-Ordinary-wheel capture in FontLab 9.0.9794 verified actual Font/Glyph windows, canvas and four panels, paired metadata,
-DPR2 and preference restoration. Four public grabCanvas variants also passed native PNG/SVG/JSON checks; six actual
-Designer files passed Qt5 uic. An owned CC0 sample was closed afterward with its source unchanged. Whole-desktop capture
-and every panel/window configuration remain separate integration checks.
+`./test.sh` uses `--no-sync` and needs the prepared environment above. The suite covers capture, the source installer contract and the four icon modes. Designer compilation checks require Qt 5 `uic`.
+Earlier wheel tests in FontLab 9.0.9794 checked Font and Glyph windows, canvas exports, four panels, paired metadata, DPR 2 and preference restoration. Qt 5 `uic` checked six Designer files. Current native behavior, light-theme canvas output, whole-desktop capture and the remaining panel/window configurations still need verification.
 
-Migration provenance/licences are in MIGRATION.json; past verification is in CHANGELOG.md. Versions derive from Git tags through
-hatch-vcs.
+See [MIGRATION.json](MIGRATION.json) for provenance and licences and [CHANGELOG.md](CHANGELOG.md) for prior checks. Hatch VCS derives package versions from Git tags.
 
-## Issue 131 capture bundles
+## Widget capture bundles
 
 `grabWidget`, panel/window/menu captures, and standalone `grabWidgetPNG` / `grabWidgetSVG` reserve one basename across
 `.png`, `.svg`, `.json` and `.ui`. Image names no longer append physical pixel dimensions, so DPR 2 PNG and logical SVG
@@ -77,9 +70,7 @@ Runtime capture cannot recreate layouts, signal connections, custom painting or 
 plugins are needed to load their classes. Coordinates describe widget rectangles, including portions clipped by
 ancestors; they do not prove pixel ownership. Directly owned named actions absent from rectangles populate
 `context.outside`; remote `reaches`, opener, build, theme and background stay explicitly unknown where unmeasured.
-Truncation and limitations are disclosed in JSON and the UI comment. Native SVG/PDF primitives retain their existing
-interfaces; high-level non-widget bundles are described below. Issue 131 ordinary-artifact and owned native acceptance
-is recorded in CHANGELOG.md.
+The JSON and UI comment record truncation and other limits. Native SVG/PDF methods keep their existing interfaces.
 
 Designer content uses writable properties for known standard controls; read-only progress/spin display text and
 unknown-class content remain in JSON. Numeric ranges/precision precede values, and checkable precedes the deduplicated
@@ -95,16 +86,14 @@ coordinates: `extensions.capture_kind="screen-raster"` explicitly discloses a ra
 vectorization. Actual PNG pixels/DPR and desktop geometry are retained. SVG-only still embeds a temporary PNG; it
 publishes no standalone PNG. `grabScreenPNG` retains its single PNG-path/None interface.
 
-`grabCanvas()` keeps its four native workspace vector variants and optional PDF. Each enabled PNG renders the exact
-paired SVG through Qt QSvgRenderer into an owned QImage, with transparent initialization and guaranteed painter cleanup.
+`grabCanvas()` writes four named workspace vector exports and an optional PDF. The `gc` and `gca` names use the current glyph background and its alternative view. In a dark UI, `gd` and `gad` toggle the dark-glyph setting for the other background. In a light UI, they reuse the current background setting. Each enabled PNG renders the paired SVG with Qt’s `QSvgRenderer` on a transparent `QImage`.
 `extensions.capture_kind="canvas-export"`, `source_viewBox` and `frame_mapping` describe the native vector frame,
 logical dimensions and raster scale. PNG uses DPR1 at ceil(viewBox width/height); it does not claim correspondence to
 another editor viewport. PNG-only keeps its source SVG temporary; SVG-only skips rendering.
 
 These non-widget captures have empty semantic records and no fabricated `.ui`. They reuse exclusive staged publication,
 collision checks and failure rollback; rendering preferences and alternative/dark toggles restore on failure. Return
-lists still contain only image paths (plus the existing optional PDF). Source tests alone do not qualify native
-behavior. The four canvas variants were also checked in FontLab 9.0.9794; whole-desktop capture remains unqualified.
+lists contain image paths and the optional PDF. Earlier testing checked the four named canvas exports in FontLab 9.0.9794. Light-theme canvas output and whole-desktop capture still need native checks.
 
 ## Host-free SVG processing
 
@@ -166,13 +155,13 @@ fidelity.
 
 ## Icon representation modes
 
-`process_images(root, mapping=None, icon_mode="inline-svg", output=None)` returns mode, linked/inlined/retained counts,
+`process_images(root, mapping=None, *, icon_mode="inline-svg", output=None)` returns mode, linked/inlined/retained counts,
 retained reasons and resolved targets. The existing `inline_images` API is unchanged. Modes:
 
 - `base64`: retain every image without indexing assets; mapping is optional.
 - `png-url`: link a matching exported PNG, preferring exact pixels; ties use
   sorted paths. Source-name matches use the manifest's standard PNG (then the
-  first sorted PNG variant). This is provenance, not visual equivalence.
+  first sorted PNG variant). The link records the source association. If source-name candidates resolve to different exported PNGs, the embedded image stays in place.
 - `svg-url`: link the unique matched SVG without inserting its paths.
 - `inline-svg` (default): retain the existing namespaced vector substitution.
 
@@ -190,9 +179,9 @@ embedding restricts external resources, so an SVG load event alone does not prov
 processing modes](https://www.w3.org/TR/SVG2/conform.html#secure-static-mode) and [image
 element](https://www.w3.org/TR/SVG2/embedded.html#ImageElement).
 
-## Source installation and retained history — 2026-11-06
+## Source installation and retained scripts
 
-The source sdist includes the four current `Scripts/GrabLab` scripts and
+The source distribution includes the four `Scripts/GrabLab` scripts and
 `install.vfpy`; the wheel installs only the library. The source installer declares
 App >=1.2.0, Fly >=1.3.0 for the authored consumers, and
 `pyobjc-framework-Quartz>=10; sys_platform == 'darwin'` for the macOS F5/F6 hotkey script. App's optional `hotkeys` extra remains available;
@@ -200,13 +189,9 @@ the linked installer metadata needs the explicit Quartz requirement. See
 [DEPENDENCIES.md](DEPENDENCIES.md) for its metadata boundary.
 
 To install into FontLab 9.1 or later, open `install.vfpy` from a checkout in FontLab
-(double-click it or drop it onto FontLab), then restart FontLab. The file is a
-short stub that hands the work to
-[fontlab-instamix](https://github.com/fontlabcom/fontlab-python-instamix); if
-instamix is not installed yet, the stub installs it from PyPI first. Instamix
-installs the package and its declared dependencies and records the install under
-the extension id `com.fontlab.grablab`. Owned tests do not establish native
-installation.
+(double-click it or drop it onto FontLab), then restart FontLab. The stub delegates to
+[fontlab-instamix](https://github.com/fontlabcom/fontlab-python-instamix).
+It reuses a compatible installation or checks local wheels. If no local wheels are present, it downloads from PyPI. Instamix installs the package, its scripts and declared dependencies under extension ID `com.fontlab.grablab`. Native installation on macOS and Windows still needs verification.
 
 Glyph-window capture uses App's supported adapter for both direct and named-child
 viewports. Missing viewports raise `LookupError`; visibility preferences, viewport
@@ -222,5 +207,4 @@ and distributions, with individual dispositions:
 - `print_uimenu.py`: manual Designer-menu export candidate; dialog and loader state need native qualification.
 - `ui_hider.py`: persisted visibility/watcher prototype; needs persistence ownership and visibility/signal restoration.
 
-Preservation does not deliver those runtime functions. No new cleanup deletion,
-owner installation, native acceptance or private Pages publication is qualified.
+These helpers are inactive. Native verification and private Pages publication remain pending.

@@ -64,13 +64,13 @@ fidelity.
 
 ## Icon representation modes
 
-`process_images(root, mapping=None, icon_mode="inline-svg", output=None)` returns mode, linked/inlined/retained counts,
+`process_images(root, mapping=None, *, icon_mode="inline-svg", output=None)` returns mode, linked/inlined/retained counts,
 retained reasons and resolved targets. The existing `inline_images` API is unchanged. Modes:
 
 - `base64`: retain every image without indexing assets; mapping is optional.
 - `png-url`: link a matching exported PNG, preferring exact pixels; ties use
   sorted paths. Source-name matches use the manifest's standard PNG (then the
-  first sorted PNG variant). This is provenance, not visual equivalence.
+  first sorted PNG variant). The link records the source association. If source-name candidates resolve to different exported PNGs, the embedded image stays in place.
 - `svg-url`: link the unique matched SVG without inserting its paths.
 - `inline-svg` (default): retain the existing namespaced vector substitution.
 

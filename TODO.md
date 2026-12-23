@@ -7,8 +7,11 @@ this_file: TODO.md
 - [ ] Issue 255: after D43 recovery and admission, run the v1.1.14 sdist smoke example against the installed v1.1.14 wheel, record App/Fly/GrabLab import paths, and check F5/F6, Save, glyph viewport capture and preference restoration.
 - [ ] Issue 122: run the App smoke against the matching installed cohort.
 - [ ] Verify whole-desktop capture and the remaining panel/window configurations in FontLab.
+- [ ] Verify all four named canvas exports in the light theme, including the glyph background and alternative-view behavior.
+- [ ] Verify the four installed Scripts menu labels and entry-point behavior in FontLab.
 - [ ] Before enabling dialog capture, prove QColorDialog and QFileDialog restore global state.
-- [ ] When record updates are authorized, reconcile the fly-january 0.2.1 CSS hashes and wheel provenance, then verify the strict build, docs tests and clean-rebuild parity. Keep private Pages held.
+- [ ] Verify the fly-january 0.4.0 wheel and remote stylesheet provenance, strict build, documentation tests and clean-rebuild parity.
+- [ ] Check the rendered documentation in the light theme. Keep private Pages configuration and publication held.
 - [ ] Before reactivating any historical helper, verify its owned lifecycle and restoration against its README disposition.
 - [ ] After main integration, check ancestry, unique work and owner worktree attachments before authorized cleanup.
 - [ ] Before promoting the Issue 207 candidate, reconcile it with later source.
