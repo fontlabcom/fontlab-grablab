@@ -10,7 +10,7 @@ readme = "README.md"
 requires-python = ">=3.11"
 license = "Apache-2.0"
 license-files = ["LICENSE"]
-dependencies = ["fontlab-fontlabapp>=1.2.0"]
+dependencies = ["fontlab-fontlabapp>=1.2.44"]
 [project.urls]
 Repository = "https://github.com/fontlabcom/fontlab-grablab"
 [project.optional-dependencies]
@@ -50,7 +50,7 @@ pythonpath = ["src"]
 # install.vfpy: reverse-domain id; FontLab keeps Extensions/<id>/install.log.
 id = "com.fontlab.grablab"
 dependencies = [
-  "fontlab-fontlabapp>=1.2.0",
+  "fontlab-fontlabapp>=1.2.44",
   "fontlab-fly>=1.3.0",
   "pyobjc-framework-Quartz>=10; sys_platform == 'darwin'",
 ]

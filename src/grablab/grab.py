@@ -33,6 +33,7 @@ import base64
 import json
 import math
 import os
+import re
 import shutil
 import sys
 import tempfile
@@ -53,6 +54,27 @@ from PythonQt.QtGui import QMenu, QMessageBox
 from PythonQt.QtSvg import QSvgGenerator
 
 from .snapshot import embed_svg, free_bundle, native_list, snapshot, ui_xml, value
+
+XLINK_DECLARATION = re.compile(
+    rb'xmlns:([A-Za-z_][\w.-]*)="http://www.w3.org/1999/xlink"'
+)
+
+
+def xlink_prefixed(data: bytes) -> bytes:
+    """Spell the xlink namespace as xlink: for Qt's SVG renderer.
+
+    ElementTree writes it as ns0:/ns1:, and QSvgRenderer reads only a literal
+    xlink:href, so an embedded image (the screen capture) rendered as nothing.
+    """
+    match = XLINK_DECLARATION.search(data)
+    if match is None or match.group(1) == b"xlink" or b"xmlns:xlink=" in data:
+        return data
+    prefix = re.escape(match.group(1))
+    data = data.replace(
+        match.group(0), b'xmlns:xlink="http://www.w3.org/1999/xlink"', 1
+    )
+    return re.sub(rb"(\s)" + prefix + rb":([\w.-]+=)", rb"\1xlink:\2", data)
+
 
 svg_ns = "http://www.w3.org/2000/svg"
 ET.register_namespace("", svg_ns)
@@ -365,7 +387,10 @@ class Grab(object):
         sidecar.write_text(
             json.dumps(record, ensure_ascii=False, indent=2), encoding="utf-8"
         )
-        sources = list(paths) + [sidecar]
+        paths = list(paths)
+        if getattr(self.pref, "grab_pdf", False):
+            paths.extend(self._svgPDFs(paths))
+        sources = paths + [sidecar]
         if designer:
             ui = self._bundle_base.with_suffix(".ui")
             ui.write_text(ui_xml(record), encoding="utf-8")
@@ -380,7 +405,54 @@ class Grab(object):
             for path in published:
                 path.unlink()
             raise
-        return [path for path in published if path.suffix in (".png", ".svg")]
+        return [path for path in published if path.suffix in (".png", ".svg", ".pdf")]
+
+    def _svgPDFs(self, paths: list) -> list:
+        """Render a vector PDF beside each staged SVG; a failed PDF never costs the capture."""
+        pdfs = []
+        for svg in (path for path in paths if Path(path).suffix == ".svg"):
+            pdf = Path(svg).with_suffix(".pdf")
+            try:
+                if self._renderSVGPDF(Path(svg), pdf) is not None:
+                    pdfs.append(pdf)
+            except Exception as error:  # noqa: BLE001 - PDF is a secondary format
+                print(f"GrabLab: no PDF for {Path(svg).name}: {error}")
+        return pdfs
+
+    def _renderSVGPDF(self, source: Path, destination: Path) -> Any:
+        """Draw this SVG onto a PDF page of exactly its viewBox size, in points."""
+        from PythonQt.QtCore import QByteArray, QMarginsF, QRectF, QSizeF
+        from PythonQt.QtGui import QPageLayout, QPageSize, QPainter, QPdfWriter
+        from PythonQt.QtSvg import QSvgRenderer
+
+        renderer = QSvgRenderer(QByteArray(xlink_prefixed(source.read_bytes())))
+        try:
+            if not value(renderer, "isValid", False):
+                return None
+            box = value(renderer, "viewBoxF")
+            width, height = value(box, "width", 0), value(box, "height", 0)
+            if not (width > 0 and height > 0):
+                return None
+            writer = QPdfWriter(str(destination))
+            writer.setTitle(source.stem)
+            writer.setCreator("GrabLab")
+            writer.setResolution(72)  # one painter unit = one point
+            writer.setPageSize(
+                QPageSize(
+                    QSizeF(width, height), QPageSize.Point, "", QPageSize.ExactMatch
+                )
+            )
+            writer.setPageMargins(QMarginsF(0, 0, 0, 0), QPageLayout.Point)
+            painter = QPainter()
+            try:
+                if not painter.begin(writer):
+                    raise RuntimeError("Cannot paint PDF")
+                renderer.render(painter, QRectF(0, 0, width, height))
+            finally:
+                painter.end()
+            return destination if destination.is_file() else None
+        finally:
+            renderer.deleteLater()
 
     @with_capture_preferences
     def _grabScreen(self, screen: Any, screenid: Any, *, formats: Any = None) -> list:
@@ -651,6 +723,12 @@ class Grab(object):
     @with_capture_preferences
     def grabCanvas(self) -> Any:
         paths = []
+        # The workspace export needs an active Glyph window canvas. Without
+        # one it writes nothing, and forcing another canvas active before the
+        # export crashed FontLab 9.1.9835 in flCanvas::viewPortRect().
+        active_canvas = getattr(self.app.ws, "getActiveCanvas", None)
+        if active_canvas is not None and active_canvas() is None:
+            return paths
         original_dark = self.app.pref.generalDarkGlyph
         for name, alternative, dark in (
             ("gc", False, False),
@@ -669,10 +747,11 @@ class Grab(object):
                 paths.extend(self._grabCanvasBundle(name))
         self.app.pref.generalDarkGlyph = original_dark
         if self.pref.grab_pdf:
-            grab_path = self.getGrabPath("gc", "pdf")
+            # Native print-style outline PDF; "gcn" because the gc bundle
+            # already publishes fl_gc_*.pdf rendered from its SVG.
+            grab_path = self.getGrabPath("gcn", "pdf")
             if path := self.getCanvasPDF(grab_path):
                 paths.append(path)
-
         return paths
 
     def grabPanel(self, name: Any, force_visible: Any = False) -> Any:

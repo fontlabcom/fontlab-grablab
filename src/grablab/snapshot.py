@@ -10,7 +10,7 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 from typing import Any
 
-EXTENSIONS = (".png", ".svg", ".json", ".ui")
+EXTENSIONS = (".png", ".svg", ".pdf", ".json", ".ui")
 SVG_NS = "http://www.w3.org/2000/svg"
 # Read-only display getters remain in JSON, never as Designer setter properties.
 UI_CONTENT = {

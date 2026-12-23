@@ -8,7 +8,7 @@ this_file: src_docs/md/installation.md
 
 The source distribution includes the four `Scripts/GrabLab` scripts and
 `install.vfpy`; the wheel installs only the library. The source installer declares
-App >=1.2.0, Fly >=1.3.0 for the authored consumers, and
+App >=1.2.44, Fly >=1.3.0 for the authored consumers, and
 `pyobjc-framework-Quartz>=10; sys_platform == 'darwin'` for the macOS F5/F6 hotkey script. App's optional `hotkeys` extra remains available;
 the linked installer metadata needs the explicit Quartz requirement. See
 [DEPENDENCIES.md](https://github.com/fontlabcom/fontlab-grablab/blob/main/DEPENDENCIES.md) for its metadata boundary.

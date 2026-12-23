@@ -282,17 +282,43 @@ def test_canvas_svg_only_skips_png_renderer_and_pdf_stays_additive(grab, monkeyp
         lambda *args: pytest.fail("SVG-only must not render PNG"),
     )
 
-    def pdf(path):
+    def native(path):
+        assert path.name.startswith("fl_gcn_")
         path.write_bytes(b"pdf")
         return path
 
-    monkeypatch.setattr(grab, "getCanvasPDF", pdf)
+    monkeypatch.setattr(grab, "getCanvasPDF", native)
+
+    def pdf(source, destination):
+        assert source.suffix == ".svg" and destination == source.with_suffix(".pdf")
+        destination.write_bytes(b"pdf")
+        return destination
+
+    monkeypatch.setattr(grab, "_renderSVGPDF", pdf)
     paths = grab.grabCanvas()
-    assert [p.suffix for p in paths] == [".svg"] * 4 + [".pdf"]
+    assert [p.suffix for p in paths] == [".svg", ".pdf"] * 4 + [".pdf"]
+    assert paths[-1].name.startswith("fl_gcn_")
+    bundled = paths[:-1]
+    assert all(p.with_suffix(".svg").is_file() for p in bundled)
     assert all(
         json.loads(p.with_suffix(".json").read_text())["pixels"] is None
-        for p in paths[:-1]
+        for p in bundled
     )
+
+
+def test_failed_pdf_render_keeps_the_svg_capture(grab, monkeypatch, capsys):
+    canvas(grab, monkeypatch)
+    grab.pref.grab_png = False
+    grab.pref.grab_pdf = True
+
+    def broken(source, destination):
+        raise RuntimeError("no PDF engine")
+
+    monkeypatch.setattr(grab, "_renderSVGPDF", broken)
+    monkeypatch.setattr(grab, "getCanvasPDF", lambda path: None)
+    paths = grab.grabCanvas()
+    assert [p.suffix for p in paths] == [".svg"] * 4
+    assert "no PDF engine" in capsys.readouterr().out
 
 
 def test_screen_publication_collision_rolls_back_only_its_files(grab, monkeypatch):
@@ -517,3 +543,18 @@ def test_named_viewport_capture_failure_restores_preferences(grab, monkeypatch):
         grab.grabGlyphWindows()
     assert vars(grab.app.pref) == before
     assert list(grab.grab_folder.iterdir()) == []
+
+
+def test_xlink_prefix_is_spelled_for_qt_svg_renderer(grab):
+    fix = sys.modules["grablab.grab"].xlink_prefixed
+    data = (
+        b'<svg xmlns="http://www.w3.org/2000/svg" '
+        b'xmlns:ns1="http://www.w3.org/1999/xlink">'
+        b'<image ns1:href="data:x"/><text>ns1:href=</text></svg>'
+    )
+    fixed = fix(data)
+    assert b'xmlns:xlink="http://www.w3.org/1999/xlink"' in fixed
+    assert b'<image xlink:href="data:x"/>' in fixed
+    assert b"<text>ns1:href=</text>" in fixed
+    plain = b'<svg xmlns:xlink="http://www.w3.org/1999/xlink"/>'
+    assert fix(plain) == plain

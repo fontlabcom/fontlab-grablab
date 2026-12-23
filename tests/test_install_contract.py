@@ -21,7 +21,7 @@ def canonical_stub() -> bytes | None:
     return stub.text().encode("utf-8")
 
 
-APP = "fontlab-fontlabapp>=1.2.0"
+APP = "fontlab-fontlabapp>=1.2.44"
 QUARTZ = "pyobjc-framework-Quartz>=10; sys_platform == 'darwin'"
 FLY = "fontlab-fly>=1.3.0"
 REQUIRES = [APP, FLY, QUARTZ]

@@ -15,6 +15,23 @@ this_file: CHANGELOG.md
 - Corrected the capture and installation guides, moved development notes to the development page, deduplicated the agent guide and ignored `coverage.json` (`7c69f24`).
 - Retired the bundled Fly 0.2.1 CSS reconciliation. The switch to the remote theme removed both local stylesheets and recorded the 0.4.0 wheel digest (`0d4bf83`). Current build and asset checks remained open.
 
+### 2026-12-19 — F5/F6 hotkeys capture again; PDF beside every SVG
+
+- `grablab_on_f5_mac.py` works again: F5 and F6 were never received because the
+  hotkey tap was torn down at once (fix in fontlabapp `HotkeyManager.run`). Running
+  the script again replaces the earlier tap instead of adding one.
+- F6 without an active Glyph window no longer leaves an empty folder; it prints a
+  hint. `grabCanvas` skips the workspace export when there is no active canvas.
+- With `grab_pdf` on (default), every published SVG gets a vector PDF of the same
+  name, page sized to the SVG viewBox in points (QSvgRenderer onto QPdfWriter, as in
+  SnapSheet). The native print-style canvas PDF is kept, now named `fl_gcn_*.pdf`
+  so it does not collide with `fl_gc_*.pdf`. Embedded rasters render, as the xlink
+  prefix is normalized for Qt.
+- Verified live in FontLab 9.1.9835: synthetic F5 wrote 13 SVG+PDF pairs (canvas
+  variants, Glyph window, panels, screen); F6 wrote 4 canvas SVG+PDF pairs (before the gcn rename). Suite:
+  166 passed (with pillow, cssselect2, svgelements supplied).
+- Needs `fontlab-fontlabapp` 1.2.44 or later for the hotkey fix.
+
 ## 2026-11-18 — Issue 271 documentation mirror repair
 
 Mirrored the current README installer instructions into the authored documentation.

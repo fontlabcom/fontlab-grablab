@@ -6,7 +6,7 @@ this_file: DEPENDENCIES.md
 
 - hatchling and hatch-vcs: standard builds and Git-tag versioning.
 - pytest: regression tests; native host checks run separately.
-- fontlab-fontlabapp >=1.2.0: application/UI/preferences and the supported
+- fontlab-fontlabapp >=1.2.44: application/UI/preferences and the supported
   `qt.views.GlyphWindow` viewport adapter, including named-child lookup.
 - fontlab-fly >=1.3.0: retained menu scripts and the native smoke example access
   App and native Qt through Fly aliases. This is a source-installer consumer

@@ -16,3 +16,6 @@ this_file: TODO.md
 - [ ] After main integration, check ancestry, unique work and owner worktree attachments before authorized cleanup.
 - [ ] Before promoting the Issue 207 candidate, reconcile it with later source.
 - [ ] Check Issue 211 against its outstanding follow-ups when that work resumes. Keep Issue 123 paused.
+- [ ] Confirm a physical F5/F6 press after starting `grablab_on_f5_mac.py` from the Scripts menu writes a capture folder (2026-12-19 checks used synthetic key events; `fnState` is 1, so F-keys send keycodes 96/97).
+- [ ] File or extend a fontlab/fl issue: `flWorkspace.setActiveCanvas(<font-window canvas>)` followed by `exportTo(path, "SVG")` segfaults FontLab 9.1.9835 in `flCanvas::viewPortRect()` (report `FontLab 9-2026-12-19-230322.ips`).
+- [ ] Consider deferring hotkey grabs out of the event-tap callback (`QTimer.singleShot(0, …)`) so a 10–25 s capture does not stall keyboard input until macOS times the tap out.

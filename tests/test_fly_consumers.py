@@ -98,8 +98,10 @@ def test_save_script_when_connected_then_defers_capture_and_accepts_signal_bool(
 
 def test_hotkey_script_when_run_then_preserves_registration_throttle_and_modal_route(
     monkeypatch,
+    tmp_path,
 ):
     bindings, captures, starts = [], [], []
+    canvas_result = [["gc.svg"]]
     modal = SimpleNamespace(className=lambda: "QDialog")
     active = [None]
     app = SimpleNamespace(qapp=SimpleNamespace(activeModalWidget=lambda: active[0]))
@@ -109,7 +111,8 @@ def test_hotkey_script_when_run_then_preserves_registration_throttle_and_modal_r
     grab = SimpleNamespace(
         grabAll=lambda: captures.append("all"),
         newGrab=lambda: captures.append("new"),
-        grabCanvas=lambda: captures.append("canvas"),
+        grabCanvas=lambda: captures.append("canvas") or canvas_result[0],
+        grab_folder=str(tmp_path / "grab"),
         grabWidget=lambda *args: captures.append(args),
         grabScreens=lambda screens: captures.append(screens),
     )
@@ -144,6 +147,12 @@ def test_hotkey_script_when_run_then_preserves_registration_throttle_and_modal_r
     assert namespace["grab_stop"]() is False
     assert namespace["grab_start_canvas"]() is False
     assert captures[-2:] == ["new", "canvas"]
+    # No Glyph window: the empty folder newGrab() made is removed again.
+    (tmp_path / "grab").mkdir()
+    canvas_result[0] = []
+    monkeypatch.setenv("GRABLAB", "0")
+    assert namespace["grab_start_canvas"]() is False
+    assert not (tmp_path / "grab").exists()
 
 
 @pytest.mark.parametrize("fail", [False, True])

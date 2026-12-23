@@ -6,7 +6,7 @@ this_file: README.md
 
 GrabLab saves screenshots of FontLab panels, menus and windows as PNG or SVG files. You can also export the glyph canvas as PDF and inspect widget geometry in the accompanying JSON files for window captures.
 
-Use FontLab 9.1 or later for a current installation. The package requires Python 3.11 or later. Installing `fontlab-grablab` also installs `fontlab-fontlabapp>=1.2.0`. You can import `grablab` outside FontLab. Accessing `Grab` loads the native APIs.
+Use FontLab 9.1 or later for a current installation. The package requires Python 3.11 or later. Installing `fontlab-grablab` also installs `fontlab-fontlabapp>=1.2.44`. You can import `grablab` outside FontLab. Accessing `Grab` loads the native APIs.
 
 The source installer declares `fontlab-fly>=1.3.0` for the Save script, macOS hotkey script and native smoke example. Install Fly separately if you installed only the GrabLab wheel and want to run those scripts from source.
 
@@ -183,7 +183,7 @@ element](https://www.w3.org/TR/SVG2/embedded.html#ImageElement).
 
 The source distribution includes the four `Scripts/GrabLab` scripts and
 `install.vfpy`; the wheel installs only the library. The source installer declares
-App >=1.2.0, Fly >=1.3.0 for the authored consumers, and
+App >=1.2.44, Fly >=1.3.0 for the authored consumers, and
 `pyobjc-framework-Quartz>=10; sys_platform == 'darwin'` for the macOS F5/F6 hotkey script. App's optional `hotkeys` extra remains available;
 the linked installer metadata needs the explicit Quartz requirement. See
 [DEPENDENCIES.md](DEPENDENCIES.md) for its metadata boundary.
