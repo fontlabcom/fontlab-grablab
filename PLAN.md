@@ -15,7 +15,11 @@ Preserve image-only returns, JSON/UI sidecars, ambiguous rasters and named URL-m
 
 ## Documentation
 
-Verify the locked fly-january 0.4.0 wheel and remote stylesheet provenance. Run the strict build, documentation tests and clean-rebuild comparison before accepting the generated site. Check the rendered light-theme site. Private Pages configuration and publication remain owner-held.
+Verify the locked fly-january 0.4.0 wheel and remote stylesheet provenance. Run the strict build, documentation tests and clean-rebuild comparison before accepting the generated site. Check the published [GrabLab documentation](https://code.fontlab.com/fontlab-grablab/) in the light theme.
+
+## Release
+
+Verify v1.1.21 release CI, the GitHub release and the PyPI distributions. PyPI publication uses GitHub trusted publishing through `.github/workflows/release.yml`.
 
 ## Conditional follow-up
 

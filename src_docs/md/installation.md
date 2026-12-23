@@ -32,7 +32,7 @@ and distributions, with individual dispositions:
 - `print_uimenu.py`: manual Designer-menu export candidate; dialog and loader state need native qualification.
 - `ui_hider.py`: persisted visibility/watcher prototype; needs persistence ownership and visibility/signal restoration.
 
-These helpers are inactive. Native verification and private Pages publication remain pending.
+These helpers are inactive and still need native verification.
 
 ## Current script catalogue
 

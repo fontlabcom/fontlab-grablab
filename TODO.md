@@ -11,7 +11,8 @@ this_file: TODO.md
 - [ ] Verify the four installed Scripts menu labels and entry-point behavior in FontLab.
 - [ ] Before enabling dialog capture, prove QColorDialog and QFileDialog restore global state.
 - [ ] Verify the fly-january 0.4.0 wheel and remote stylesheet provenance, strict build, documentation tests and clean-rebuild parity.
-- [ ] Check the rendered documentation in the light theme. Keep private Pages configuration and publication held.
+- [ ] Check the published [GrabLab documentation](https://code.fontlab.com/fontlab-grablab/) in the light theme.
+- [ ] Verify v1.1.21 release CI, the GitHub release and the PyPI distributions.
 - [ ] Before reactivating any historical helper, verify its owned lifecycle and restoration against its README disposition.
 - [ ] After main integration, check ancestry, unique work and owner worktree attachments before authorized cleanup.
 - [ ] Before promoting the Issue 207 candidate, reconcile it with later source.

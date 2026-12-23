@@ -15,7 +15,7 @@ this_file: DEPENDENCIES.md
   optional `hotkeys` extra; the linked installer metadata writes Requires-Dist
   without optional dependency/Provides-Extra metadata, so the explicit override
   is needed. The library-only wheel does not activate that script or require Quartz.
-- `install.vfpy` bootstraps `fontlab-python-instamix` with the standard library. The stub checks the required installer APIs and sets a minimum of 1.0.13 for ordinary installs. Instamix resolves and installs the declared dependencies.
+- `install.vfpy` bootstraps `fontlab-python-instamix` with the standard library. The stub checks the required installer APIs and sets a minimum of 1.0.21 for ordinary installs. Instamix resolves and installs the declared dependencies.
 - With uv available, the delegated installer submits the complete declared requirement list
   unchanged to the standard uv resolver, including versions, markers and extras.
   Satisfactory dependencies are not forcibly upgraded or reinstalled. Empty lists

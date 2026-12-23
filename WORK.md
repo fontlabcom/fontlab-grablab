@@ -8,7 +8,7 @@ Documented the four restored FontLab Scripts menu headers and checked the captur
 
 This pass ran 159 offline runtime tests and seven documentation checks against the existing generated site. Five runtime cases were excluded because they build an archive, can consult a sibling checkout, or invoke Qt 5 `uic`. The previous 164-test run and the fly-january 0.2.1 docs results below apply to earlier source.
 
-Next are the strict documentation rebuild and clean-output comparison, installer review, and live macOS, Windows and light-theme checks in [TODO.md](TODO.md). Private Pages remains owner-held.
+Next are the strict documentation rebuild and clean-output comparison, installer review, live macOS and Windows checks, and light-theme checks in FontLab and on the published site. See [TODO.md](TODO.md).
 
 ## 2026-11-24 — Release and planning review
 

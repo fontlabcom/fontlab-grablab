@@ -49,7 +49,7 @@ FontLab, and don't close fonts from Python, because that has crashed the host.
 - Capture calls temporarily change OpenGL, outline thickness and editor focus. Canvas capture can also change the dark-glyph preference. Every change is restored in `finally`, including alternative-view toggles. Any new capture path needs a failure-path restoration test.
 - Requires `fontlab-fontlabapp>=1.2.44`; its supported `qt.views.GlyphWindow` adapter resolves direct and named-child viewports. Use a qualified ordinary App artifact in isolated acceptance environments.
 - `MIGRATION.json` and the retained BSD-3-Clause notices record the source files. Preserve its Git-history recovery revision and hashes; do not restore the removed archive into current source.
-- Source sdists include the four current `Scripts/GrabLab` scripts and byte-exact `install.vfpy`; wheels remain library-only. The source override explicitly requests App >=1.2.44, Fly >=1.3.0 for authored consumers and Darwin Quartz >=10. The library-only wheel keeps App as its runtime dependency. With uv, the installer resolves the full declared requirement list; its no-uv fallback remains presence-only; native capture/installation and private Pages remain separate and held as applicable.
+- Source sdists include the four current `Scripts/GrabLab` scripts and byte-exact `install.vfpy`; wheels remain library-only. The source override explicitly requests App >=1.2.44, Fly >=1.3.0 for authored consumers and Darwin Quartz >=10. The library-only wheel keeps App as its runtime dependency. With uv, the installer resolves the full declared requirement list. Its no-uv fallback checks presence only. Native capture and installation still require separate verification and remain subject to existing holds.
 
 ## Commands
 
@@ -97,9 +97,9 @@ CHANGELOG. Keep implemented-only native/artifact checks open in TODO. Issue 123
 remains paused; no instruction here authorizes driving the owner's FontLab,
 installing into its user folder or publishing a site.
 
-## Private source/build-only documentation
+## Published documentation
 
-Author pages under `src_docs/md/` and mirror each README section across those pages. `src_docs/mkdocs.yml` selects `fly-january-remote` and FontLab chrome. The requirements lock pins fly-january 0.4.0. Use a separate Python 3.13 environment with `src_docs/requirements.txt`. `sh src_docs/build.sh` runs a strict, clean ProperDocs build into tracked `docs/`. Run `python -m unittest discover -s tests_docs -v` against that output. The main workflow checks source/output lineage and committed-output parity. Twelve private P/L operations remain owner-held; no Pages request or permission belongs here. Preserve runtime sources and native boundaries.
+Author pages under `src_docs/md/` and mirror each README section across those pages. `src_docs/mkdocs.yml` selects `fly-january-remote` and FontLab chrome. The requirements lock pins fly-january 0.4.0. Use a separate Python 3.13 environment with `src_docs/requirements.txt`. `sh src_docs/build.sh` runs a strict, clean ProperDocs build into tracked `docs/`. Run `python -m unittest discover -s tests_docs -v` against that output. The main workflow checks source/output lineage and committed-output parity. The [GrabLab documentation](https://code.fontlab.com/fontlab-grablab/) is public. Preserve runtime sources and native boundaries.
 
 ## Integration rounds
 

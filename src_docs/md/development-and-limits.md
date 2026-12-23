@@ -26,4 +26,4 @@ sh src_docs/build.sh
 python -m unittest discover -s tests_docs -v
 ```
 
-The strict ProperDocs build reads `src_docs/mkdocs.yml` and writes the tracked `docs/` site. The main workflow checks that the committed output matches a clean rebuild. Private Pages configuration and publication remain owner-held.
+The strict ProperDocs build reads `src_docs/mkdocs.yml` and writes the tracked `docs/` site. The main workflow checks that the committed output matches a clean rebuild. The [GrabLab documentation](https://code.fontlab.com/fontlab-grablab/) is public.

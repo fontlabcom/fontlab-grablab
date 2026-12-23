@@ -9,6 +9,7 @@ this_file: CHANGELOG.md
 - Restored the FontLab menu headers for Screengrab Main Menu, Screengrab All and Screengrab on Save (`7c69f24`).
 - The F5/F6 capture script has its FontLab menu label again. A formatter had changed `#FLM:` to `# FLM:`.
   Fixed in `81159e7`.
+- The source installer now updates Instamix to 1.0.21 or later, which never deletes the user's own links or folders.
 
 ### Documentation and development
 
