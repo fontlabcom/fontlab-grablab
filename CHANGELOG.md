@@ -2,6 +2,17 @@
 this_file: CHANGELOG.md
 ---
 
+## 1.1.23 — 2026-12-24
+
+- Rewrote the agent guide and cleaned TODO and PLAN to the open work.
+- The README and guide now describe the F5/F6 script and the PDF written beside each SVG.
+- Confirmed that the 1.1.21 release is on GitHub and PyPI and that the SHA-256 digests of the two distributions match. Removed that open task.
+- The documentation workflow passed for 1.1.21. Rules on historical helpers, the Issue 207 candidate and the Issue 123 pause stay in PLAN and the agent guide.
+
+## 1.1.22 — 2026-12-23
+
+- Rebuilt the generated site.
+
 ## 1.1.21 — 2026-12-23
 
 ### FontLab menu scripts

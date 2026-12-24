@@ -2,21 +2,15 @@
 this_file: TODO.md
 ---
 
-- [ ] Issue 271: locate or complete independent review of the installer at `f383b9b`.
-- [ ] Issue 271: after native admission, verify the source installer on macOS and Windows, including installed packages, scripts and owner files.
-- [ ] Issue 255: after D43 recovery and admission, run the v1.1.14 sdist smoke example against the installed v1.1.14 wheel, record App/Fly/GrabLab import paths, and check F5/F6, Save, glyph viewport capture and preference restoration.
-- [ ] Issue 122: run the App smoke against the matching installed cohort.
-- [ ] Verify whole-desktop capture and the remaining panel/window configurations in FontLab.
-- [ ] Verify all four named canvas exports in the light theme, including the glyph background and alternative-view behavior.
-- [ ] Verify the four installed Scripts menu labels and entry-point behavior in FontLab.
-- [ ] Before enabling dialog capture, prove QColorDialog and QFileDialog restore global state.
-- [ ] Verify the fly-january 0.4.0 wheel and remote stylesheet provenance, strict build, documentation tests and clean-rebuild parity.
-- [ ] Check the published [GrabLab documentation](https://code.fontlab.com/fontlab-grablab/) in the light theme.
-- [ ] Verify v1.1.21 release CI, the GitHub release and the PyPI distributions.
-- [ ] Before reactivating any historical helper, verify its owned lifecycle and restoration against its README disposition.
-- [ ] After main integration, check ancestry, unique work and owner worktree attachments before authorized cleanup.
-- [ ] Before promoting the Issue 207 candidate, reconcile it with later source.
-- [ ] Check Issue 211 against its outstanding follow-ups when that work resumes. Keep Issue 123 paused.
-- [ ] Confirm a physical F5/F6 press after starting `grablab_on_f5_mac.py` from the Scripts menu writes a capture folder (2026-12-19 checks used synthetic key events; `fnState` is 1, so F-keys send keycodes 96/97).
-- [ ] File or extend a fontlab/fl issue: `flWorkspace.setActiveCanvas(<font-window canvas>)` followed by `exportTo(path, "SVG")` segfaults FontLab 9.1.9835 in `flCanvas::viewPortRect()` (report `FontLab 9-2026-12-19-230322.ips`).
-- [ ] Consider deferring hotkey grabs out of the event-tap callback (`QTimer.singleShot(0, …)`) so a 10–25 s capture does not stall keyboard input until macOS times the tap out.
+- [ ] Confirm the independent installer review (Issue 271).
+- [ ] Verify the source installer on macOS and Windows: installed packages, scripts and owner files (Issue 271).
+- [ ] Run `examples/native_smoke.py` from the released source archive against the installed wheel; record App/Fly/GrabLab import paths and check F5/F6, Save, glyph viewport capture and preference restoration (Issue 255).
+- [ ] Run the App smoke against the matching installed cohort (Issue 122).
+- [ ] In FontLab, check whole-desktop capture, the remaining panel/window configurations, the four named canvas exports in the light theme (glyph background and alternative view) and the four Scripts menu labels and entry points.
+- [ ] Before enabling dialog capture, prove that QColorDialog and QFileDialog restore global state.
+- [ ] Verify the fly-january wheel and remote stylesheet provenance.
+- [ ] Check the [published documentation](https://code.fontlab.com/fontlab-grablab/) in the light theme.
+- [ ] Check ancestry, unique work and owner worktree attachments before cleaning up branches.
+- [ ] Confirm that a physical F5/F6 press writes a capture folder after starting `grablab_on_f5_mac.py` from the Scripts menu (only synthetic key events were checked).
+- [ ] File or extend a fontlab/fl issue: `flWorkspace.setActiveCanvas(<font-window canvas>)` then `exportTo(path, "SVG")` segfaults FontLab 9.1.9835 in `flCanvas::viewPortRect()`.
+- [ ] Consider deferring hotkey grabs out of the event-tap callback (`QTimer.singleShot(0, …)`) so a long capture does not stall keyboard input.

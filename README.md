@@ -43,10 +43,22 @@ Earlier wheel tests in FontLab 9.0.9794 checked Font and Glyph windows, canvas e
 
 See [MIGRATION.json](MIGRATION.json) for provenance and licences and [CHANGELOG.md](CHANGELOG.md) for prior checks. Hatch VCS derives package versions from Git tags.
 
+## Vector PDFs and F5/F6
+
+With `grab_pdf` (on by default), each published SVG also gets a vector PDF of the
+same name, with the page size of the SVG viewBox in points, and `grabCanvas()` also
+saves FontLab's print-style outline PDF as `fl_gcn_*.pdf`. It needs an active
+Glyph window canvas; without one it writes nothing and returns an empty list.
+
+On macOS, run **GrabLab: Screengrab on F5/F6 Mac** from the Scripts menu. F5
+captures the FontLab interface (or the open modal dialog) and F6 the glyph canvas.
+Running the script again replaces the earlier hotkeys. This needs App 1.2.44 or
+later and Quartz.
+
 ## Widget capture bundles
 
 `grabWidget`, panel/window/menu captures, and standalone `grabWidgetPNG` / `grabWidgetSVG` reserve one basename across
-`.png`, `.svg`, `.json` and `.ui`. Image names no longer append physical pixel dimensions, so DPR 2 PNG and logical SVG
+`.png`, `.svg`, `.pdf` (with `grab_pdf`), `.json` and `.ui`. Image names no longer append physical pixel dimensions, so DPR 2 PNG and logical SVG
 stay paired. Existing image-only path list returns (and single-path methods) remain compatible; discover additive
 sidecars with `path.with_suffix(".json")` and `path.with_suffix(".ui")`. The enabled image formats remain configurable.
 A failed image or sidecar aborts the bundle; exclusive publication never replaces existing files and rolls back this
@@ -81,19 +93,19 @@ supported QAction labels/state; submenu structure and signal wiring remain runti
 ## Screen and canvas bundles
 
 `grabScreens()` respects the screen-selection and PNG/SVG flags, captures each chosen screen once, and publishes
-requested images plus one JSON sidecar under a shared basename. Its SVG embeds that same PNG in logical screen
+requested images, a PDF beside the SVG when `grab_pdf` is on, and one JSON sidecar under a shared basename. Its SVG embeds that same PNG in logical screen
 coordinates: `extensions.capture_kind="screen-raster"` explicitly discloses a raster-backed representation, not desktop
 vectorization. Actual PNG pixels/DPR and desktop geometry are retained. SVG-only still embeds a temporary PNG; it
 publishes no standalone PNG. `grabScreenPNG` retains its single PNG-path/None interface.
 
-`grabCanvas()` writes four named workspace vector exports and an optional PDF. The `gc` and `gca` names use the current glyph background and its alternative view. In a dark UI, `gd` and `gad` toggle the dark-glyph setting for the other background. In a light UI, they reuse the current background setting. Each enabled PNG renders the paired SVG with Qt’s `QSvgRenderer` on a transparent `QImage`.
+`grabCanvas()` writes four named workspace vector exports. With `grab_pdf` it also writes a PDF beside each SVG and the print-style `fl_gcn_*.pdf`. The `gc` and `gca` names use the current glyph background and its alternative view. In a dark UI, `gd` and `gad` toggle the dark-glyph setting for the other background. In a light UI, they reuse the current background setting. Each enabled PNG renders the paired SVG with Qt’s `QSvgRenderer` on a transparent `QImage`.
 `extensions.capture_kind="canvas-export"`, `source_viewBox` and `frame_mapping` describe the native vector frame,
 logical dimensions and raster scale. PNG uses DPR1 at ceil(viewBox width/height); it does not claim correspondence to
 another editor viewport. PNG-only keeps its source SVG temporary; SVG-only skips rendering.
 
 These non-widget captures have empty semantic records and no fabricated `.ui`. They reuse exclusive staged publication,
 collision checks and failure rollback; rendering preferences and alternative/dark toggles restore on failure. Return
-lists contain image paths and the optional PDF. Earlier testing checked the four named canvas exports in FontLab 9.0.9794. Light-theme canvas output and whole-desktop capture still need native checks.
+lists contain image and PDF paths. Earlier testing checked the four named canvas exports in FontLab 9.0.9794. Light-theme canvas output and whole-desktop capture still need native checks.
 
 ## Host-free SVG processing
 

@@ -395,6 +395,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#vector-pdfs-and-f5f6" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Vector PDFs and F5/F6
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#screen-and-canvas-bundles" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -537,6 +548,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#vector-pdfs-and-f5f6" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Vector PDFs and F5/F6
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#screen-and-canvas-bundles" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -568,7 +590,7 @@
 <h1 id="capture-bundles">Capture bundles</h1>
 <h2 id="widget-capture-bundles">Widget capture bundles</h2>
 <p><code>grabWidget</code>, panel/window/menu captures, and standalone <code>grabWidgetPNG</code> / <code>grabWidgetSVG</code> reserve one basename across
-<code>.png</code>, <code>.svg</code>, <code>.json</code> and <code>.ui</code>. Image names no longer append physical pixel dimensions, so DPR 2 PNG and logical SVG
+<code>.png</code>, <code>.svg</code>, <code>.pdf</code> (with <code>grab_pdf</code>), <code>.json</code> and <code>.ui</code>. Image names no longer append physical pixel dimensions, so DPR 2 PNG and logical SVG
 stay paired. Existing image-only path list returns (and single-path methods) remain compatible; discover additive
 sidecars with <code>path.with_suffix(".json")</code> and <code>path.with_suffix(".ui")</code>. The enabled image formats remain configurable.
 A failed image or sidecar aborts the bundle; exclusive publication never replaces existing files and rolls back this
@@ -595,19 +617,28 @@ unknown-class content remain in JSON. Numeric ranges/precision precede values, a
 checked property. QMenu/QMenuBar actions have their visible, nonempty rectangles measured only when wholly inside the
 widget and captured image; hidden/null/clipped owned actions stay outside. Designer action/addaction elements preserve
 supported QAction labels/state; submenu structure and signal wiring remain runtime-only.</p>
+<h2 id="vector-pdfs-and-f5f6">Vector PDFs and F5/F6</h2>
+<p>With <code>grab_pdf</code> (on by default), each published SVG also gets a vector PDF of the
+same name, with the page size of the SVG viewBox in points, and <code>grabCanvas()</code> also
+saves FontLab's print-style outline PDF as <code>fl_gcn_*.pdf</code>. It needs an active
+Glyph window canvas; without one it writes nothing and returns an empty list.</p>
+<p>On macOS, run <strong>GrabLab: Screengrab on F5/F6 Mac</strong> from the Scripts menu. F5
+captures the FontLab interface (or the open modal dialog) and F6 the glyph canvas.
+Running the script again replaces the earlier hotkeys. This needs App 1.2.44 or
+later and Quartz.</p>
 <h2 id="screen-and-canvas-bundles">Screen and canvas bundles</h2>
 <p><code>grabScreens()</code> respects the screen-selection and PNG/SVG flags, captures each chosen screen once, and publishes
-requested images plus one JSON sidecar under a shared basename. Its SVG embeds that same PNG in logical screen
+requested images, a PDF beside the SVG when <code>grab_pdf</code> is on, and one JSON sidecar under a shared basename. Its SVG embeds that same PNG in logical screen
 coordinates: <code>extensions.capture_kind="screen-raster"</code> explicitly discloses a raster-backed representation, not desktop
 vectorization. Actual PNG pixels/DPR and desktop geometry are retained. SVG-only still embeds a temporary PNG; it
 publishes no standalone PNG. <code>grabScreenPNG</code> retains its single PNG-path/None interface.</p>
-<p><code>grabCanvas()</code> writes four named workspace vector exports and an optional PDF. The <code>gc</code> and <code>gca</code> names use the current glyph background and its alternative view. In a dark UI, <code>gd</code> and <code>gad</code> toggle the dark-glyph setting for the other background. In a light UI, they reuse the current background setting. Each enabled PNG renders the paired SVG with Qt’s <code>QSvgRenderer</code> on a transparent <code>QImage</code>.
+<p><code>grabCanvas()</code> writes four named workspace vector exports. With <code>grab_pdf</code> it also writes a PDF beside each SVG and the print-style <code>fl_gcn_*.pdf</code>. The <code>gc</code> and <code>gca</code> names use the current glyph background and its alternative view. In a dark UI, <code>gd</code> and <code>gad</code> toggle the dark-glyph setting for the other background. In a light UI, they reuse the current background setting. Each enabled PNG renders the paired SVG with Qt’s <code>QSvgRenderer</code> on a transparent <code>QImage</code>.
 <code>extensions.capture_kind="canvas-export"</code>, <code>source_viewBox</code> and <code>frame_mapping</code> describe the native vector frame,
 logical dimensions and raster scale. PNG uses DPR1 at ceil(viewBox width/height); it does not claim correspondence to
 another editor viewport. PNG-only keeps its source SVG temporary; SVG-only skips rendering.</p>
 <p>These non-widget captures have empty semantic records and no fabricated <code>.ui</code>. They reuse exclusive staged publication,
 collision checks and failure rollback; rendering preferences and alternative/dark toggles restore on failure. Return
-lists contain image paths and the optional PDF. Earlier testing checked the four named canvas exports in FontLab 9.0.9794. Light-theme canvas output and whole-desktop capture still need native checks.</p>
+lists contain image and PDF paths. Earlier testing checked the four named canvas exports in FontLab 9.0.9794. Light-theme canvas output and whole-desktop capture still need native checks.</p>
 
 
 
