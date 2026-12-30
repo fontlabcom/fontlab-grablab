@@ -8,6 +8,13 @@ dynamic = ["version"]
 description = "FontLab screenshot and vector export helpers"
 readme = "README.md"
 requires-python = ">=3.11"
+classifiers = [
+  "Programming Language :: Python :: 3 :: Only",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Programming Language :: Python :: 3.14",
+]
 license = "Apache-2.0"
 license-files = ["LICENSE"]
 dependencies = ["fontlab-fontlabapp>=1.2.44"]
@@ -26,6 +33,8 @@ svg = ["Pillow>=10", "svgelements>=1.9.6", "cssselect2>=0.8", "tinycss2>=1.4"]
 source = "vcs"
 [tool.hatch.version.raw-options]
 fallback_version = "0.1.0"
+[tool.hatch.build.hooks.vcs]
+version-file = "src/grablab/__version__.py"
 [tool.hatch.build.targets.wheel]
 packages = ["src/grablab"]
 [tool.hatch.build.targets.sdist]

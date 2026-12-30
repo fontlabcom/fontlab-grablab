@@ -35,10 +35,13 @@ from importlib import import_module
 from typing import Any
 from importlib.metadata import PackageNotFoundError, version
 
-try:
-    __version__ = version("fontlab-grablab")
-except PackageNotFoundError:
-    __version__ = "0.1.0"
+try:  # written by hatch-vcs at build time; a plain checkout has none
+    from .__version__ import __version__
+except ImportError:
+    try:
+        __version__ = version("fontlab-grablab")
+    except PackageNotFoundError:
+        __version__ = "0.1.0"
 
 __all__ = ["Grab"]
 
